@@ -1,0 +1,4373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Switchboard">
+  <meta name="theme-color" content="#090d16" id="meta-theme-color">
+  <title>Workflow Switchboard</title>
+  <link rel="icon" id="pwa-favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Crect x='18' y='28' width='92' height='30' rx='15' fill='%2310b981'/%3E%3Ccircle cx='95' cy='43' r='11' fill='%23ffffff'/%3E%3Crect x='18' y='70' width='92' height='30' rx='15' fill='%231e293b'/%3E%3Ccircle cx='33' cy='85' r='11' fill='%2394a3b8'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" id="pwa-apple-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23090d16'/%3E%3Crect x='26' y='42' width='128' height='40' rx='20' fill='%2310b981'/%3E%3Ccircle cx='134' cy='62' r='15' fill='%23ffffff'/%3E%3Crect x='26' y='98' width='128' height='40' rx='20' fill='%231e293b'/%3E%3Ccircle cx='46' cy='118' r='15' fill='%2394a3b8'/%3E%3C/svg%3E">
+  <link rel="manifest" id="pwa-manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Workflow%20Switchboard%22%2C%22short_name%22%3A%22Switchboard%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090d16%22%2C%22theme_color%22%3A%22%23090d16%22%2C%22start_url%22%3A%22.%22%7D">
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elevated: #111827;
+      --bg-card: #131c2e;
+      --bg-subtle: #1b263b;
+      --bg-input: #0d1422;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.35);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.35);
+      --shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55);
+      --nav-bg: rgba(15, 23, 42, 0.92);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #e2e8f0;
+      --bg-input: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --emerald-border: rgba(5, 150, 105, 0.3);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --rose-border: rgba(225, 29, 72, 0.28);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.1);
+      --sky-border: rgba(2, 132, 199, 0.28);
+      --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16));
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--amber);
+    }
+
+    .status-dot.live {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Mode Banner */
+    .mode-banner {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mode-banner.hidden {
+      display: none;
+    }
+
+    .mode-banner-text {
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .mode-banner-text strong {
+      color: var(--amber);
+      display: block;
+      font-size: 0.8rem;
+    }
+
+    .btn-xs {
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--amber-border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Summary Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-sub {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Quick Action Bar */
+    .quick-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .action-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-btn.emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .action-btn.rose {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    /* Workflow Cards */
+    .wf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wf-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .wf-card.is-enabled {
+      border-color: var(--emerald-border);
+    }
+
+    .wf-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wf-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wf-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .badge.emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .badge.rose {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    .badge.sky {
+      background: var(--sky-soft);
+      border-color: var(--sky-border);
+      color: var(--sky);
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .wf-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .wf-repo {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-wrap: break-word;
+    }
+
+    /* Tactile iOS Switch */
+    .toggle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .switch-btn {
+      position: relative;
+      width: 58px;
+      height: 33px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .switch-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-knob {
+      transform: translateX(25px);
+    }
+
+    .toggle-state-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .toggle-state-label.on {
+      color: var(--emerald);
+    }
+
+    /* Runner Status Box */
+    .runner-box {
+      margin-top: 11px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .runner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .runner-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .pulse-dot.running {
+      background: var(--emerald);
+      animation: pulse 1.6s infinite;
+    }
+
+    .pulse-dot.queued {
+      background: var(--amber);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .progress-track {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      margin-top: 7px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--sky));
+      transition: width 0.3s ease;
+    }
+
+    /* Controls Strip inside Card */
+    .wf-controls {
+      margin-top: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .side-selector-box {
+      margin-top: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+    }
+
+    .side-selector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 5px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .side-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .side-big-btn {
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .side-big-btn:active {
+      transform: scale(0.97);
+    }
+
+    .side-big-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .side-big-btn.active-yes {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .side-big-btn.active-no {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
+    }
+
+    .bet-selector-box {
+      margin-top: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    .sizing-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .sizing-field-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .sizing-mini-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0 2px;
+    }
+
+    .bet-input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .bet-input-wrap {
+      width: 100%;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      transition: border-color 0.15s ease;
+    }
+
+    .mult-suffix {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin-left: 4px;
+      user-select: none;
+    }
+
+    .bet-input-wrap:focus-within {
+      border-color: var(--emerald);
+    }
+
+    .bet-prefix {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--emerald);
+      margin-right: 4px;
+      user-select: none;
+    }
+
+    .bet-dollar-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .bet-save-btn {
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .bet-save-btn:active {
+      transform: scale(0.97);
+    }
+
+    .bet-save-btn:disabled,
+    .bet-all-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .bet-all-btn {
+      height: 42px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--sky);
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .bet-all-btn:active {
+      transform: scale(0.97);
+    }
+
+    .bet-presets-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .bet-chip-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .bet-chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bet-chip.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .bet-ladder-note {
+      margin-top: 6px;
+      padding: 0 3px;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .notifier-toggle-bar {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .pages-url-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      display: none;
+    }
+
+    .pages-url-box.visible {
+      display: block;
+    }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.96);
+    }
+
+    .mini-btn.stop {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+
+    .mini-btn.play {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    /* Expandable Drawer */
+    .wf-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .wf-drawer.open {
+      display: block;
+    }
+
+    .ticker-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .ticker-chip {
+      font-size: 0.67rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .drawer-meta {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-links {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ext-link {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--sky);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Behavior Rules Card */
+    .rules-card {
+      margin-top: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .rules-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .rule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .rule-row:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .rule-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .rule-desc {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    /* Views */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Activity Runs List */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-pill.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .run-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .run-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .run-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .empty-box {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 26px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* Setup Cards */
+    .setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .setup-card h2 {
+      font-size: 0.96rem;
+      margin: 0 0 4px;
+    }
+
+    .setup-card p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .input-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-input {
+      flex: 1;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .step-list strong {
+      color: var(--text);
+    }
+
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.73rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--sky);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+    }
+
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    /* Modals & Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .modal-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--emerald);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast.error {
+      border-left-color: var(--rose);
+    }
+
+    .toast.warn {
+      border-left-color: var(--amber);
+    }
+
+    /* Full-Screen PIN & Token Vault Gate */
+    .app-shell.locked,
+    .bottom-nav.locked {
+      display: none !important;
+    }
+
+    .lock-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .lock-screen.hidden {
+      display: none !important;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .lock-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .lock-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 0 0 5px;
+      letter-spacing: -0.02em;
+    }
+
+    .lock-sub {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 0 0 18px;
+    }
+
+    .pin-input {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.32em;
+      padding: 12px;
+    }
+
+    .lock-btn-full {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .lock-btn-full:active {
+      transform: scale(0.98);
+    }
+
+    .lock-btn-full:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .lock-reset-link {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .lock-btn-faceid {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 6px;
+      margin-bottom: 4px;
+      border-radius: 13px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .lock-btn-faceid:active {
+      transform: scale(0.985);
+    }
+
+    .lock-btn-faceid:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .lock-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 13px 0 11px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .lock-divider::before,
+    .lock-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .faceid-row-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 12px;
+      margin: 10px 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .faceid-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-muted);
+    }
+
+    .faceid-status-pill.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Encrypted PIN + Token Gate -->
+  <section id="lock-screen" class="lock-screen" aria-label="PIN Lock Screen">
+    <div class="lock-card">
+      <div class="lock-badge" aria-hidden="true">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <!-- Mode A: Unlock existing AES-GCM vault with Face ID or PIN -->
+      <div id="lock-mode-pin" style="display:none;">
+        <h1 class="lock-title">Switchboard Locked</h1>
+        <p id="lock-unlock-sub" class="lock-sub">Unlock with Face ID or enter your PIN on this device.</p>
+
+        <div id="faceid-unlock-wrap" style="display:none;">
+          <button type="button" id="btn-unlock-faceid" class="lock-btn-faceid">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="M9 9v1"></path><path d="M15 9v1"></path><path d="M12 9v3.5a1 1 0 0 1-1 1"></path><path d="M9.5 16a3.5 3.5 0 0 0 5 0"></path></svg>
+            <span>Unlock with Face ID</span>
+          </button>
+          <div id="pin-fallback-divider" class="lock-divider"><span>or use PIN</span></div>
+        </div>
+
+        <div id="pin-unlock-fields">
+          <div class="input-group">
+            <label class="input-label" for="unlock-pin-input">Device PIN</label>
+            <input type="password" id="unlock-pin-input" class="text-input pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="••••" autocomplete="off">
+          </div>
+          <button type="button" id="btn-unlock-pin" class="lock-btn-full">Unlock Switchboard</button>
+        </div>
+
+        <button type="button" id="btn-reset-vault" class="lock-reset-link">Reset PIN &amp; enter a new token</button>
+      </div>
+
+      <!-- Mode B: First-time Token + Face ID or PIN encryption setup -->
+      <div id="lock-mode-setup">
+        <h1 class="lock-title">Private Switchboard</h1>
+        <p class="lock-sub">Lock your GitHub token with Face ID or a PIN. Nothing is sent anywhere except <span class="code-inline">api.github.com</span>.</p>
+        <div class="input-group">
+          <label class="input-label" for="setup-pat-input">GitHub Personal Access Token</label>
+          <input type="password" id="setup-pat-input" class="text-input" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+        </div>
+
+        <div id="setup-faceid-wrap">
+          <button type="button" id="btn-setup-faceid" class="lock-btn-faceid">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path><path d="M9 9v1"></path><path d="M15 9v1"></path><path d="M12 9v3.5a1 1 0 0 1-1 1"></path><path d="M9.5 16a3.5 3.5 0 0 0 5 0"></path></svg>
+            <span>Enable Face ID &amp; Unlock</span>
+          </button>
+          <div id="setup-faceid-divider" class="lock-divider"><span>optional backup PIN (or PIN-only)</span></div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="setup-pin-input">Backup or Primary App PIN (4+ digits)</label>
+          <input type="password" id="setup-pin-input" class="text-input pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="••••" autocomplete="off">
+        </div>
+        <button type="button" id="btn-create-vault" class="lock-btn-full">Encrypt &amp; Unlock</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-main-shell" class="app-shell locked">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="7" rx="3.5"></rect>
+            <circle cx="18.5" cy="7.5" r="1.5" fill="#10b981"></circle>
+            <rect x="2" y="13" width="20" height="7" rx="3.5"></rect>
+            <circle cx="5.5" cy="16.5" r="1.5" fill="#38bdf8" stroke="#38bdf8"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Workflow Switchboard</h1>
+          <div class="brand-sub">
+            <span id="conn-dot" class="status-dot"></span>
+            <span id="conn-text">Locked</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-lock" class="icon-btn" title="Lock app" aria-label="Lock app">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+        <button type="button" id="btn-sync" class="icon-btn" title="Sync GitHub status" aria-label="Sync GitHub status">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+        </button>
+        <button type="button" id="btn-theme" class="icon-btn" title="Switch theme" aria-label="Switch theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Preview Mode Banner -->
+    <div id="preview-banner" class="mode-banner">
+      <div class="mode-banner-text">
+        <strong>Preview Mode Active</strong>
+        Test the switches below, or add your GitHub Personal Access Token to control live workflows.
+      </div>
+      <button type="button" id="btn-goto-setup" class="btn-xs">Add Token</button>
+    </div>
+
+    <!-- Summary Strip -->
+    <section class="metrics-grid" aria-label="Workflow summary">
+      <div class="metric-card">
+        <div class="metric-label">Schedules</div>
+        <div id="metric-enabled" class="metric-val">4 / 4</div>
+        <div class="metric-sub">Cron enabled</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Live Loops</div>
+        <div id="metric-running" class="metric-val">0</div>
+        <div id="metric-markets" class="metric-sub">Encrypted session</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Last Sync</div>
+        <div id="metric-sync" class="metric-val">--:--</div>
+        <div id="metric-rate" class="metric-sub">Local preview</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: WORKFLOWS -->
+    <main id="view-workflows" class="view-panel active">
+      <div class="quick-bar">
+        <button type="button" id="btn-enable-all" class="action-btn emerald">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Resume All
+        </button>
+        <button type="button" id="btn-pause-all" class="action-btn rose">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          Pause All Traders
+        </button>
+      </div>
+
+      <div id="workflow-cards" class="wf-list"></div>
+
+      <!-- Smart Toggle Preferences -->
+      <section class="rules-card" aria-label="Switch behavior options">
+        <div class="rules-header">Toggle Switch Behavior</div>
+
+        <div class="rule-row">
+          <div>
+            <div class="rule-title">Cancel active 6h loop on OFF</div>
+            <div class="rule-desc">Stops in-progress runs immediately when a workflow is toggled off</div>
+          </div>
+          <button type="button" id="pref-cancel-on-off" class="switch-btn" role="switch" aria-checked="true" aria-label="Cancel active 6h loop on OFF">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="rule-row">
+          <div>
+            <div class="rule-title">Dispatch run immediately on ON</div>
+            <div class="rule-desc">Fires workflow_dispatch right away instead of waiting for next cron</div>
+          </div>
+          <button type="button" id="pref-dispatch-on-on" class="switch-btn" role="switch" aria-checked="false" aria-label="Dispatch run immediately on ON">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="rule-row">
+          <div>
+            <div class="rule-title">Restart active run on YES / NO change</div>
+            <div class="rule-desc">Applies a flipped YES or NO side immediately if trader is running</div>
+          </div>
+          <button type="button" id="pref-restart-on-side" class="switch-btn" role="switch" aria-checked="true" aria-label="Restart active run on YES or NO change">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="rule-row">
+          <div>
+            <div class="rule-title">Auto-refresh every 60s</div>
+            <div class="rule-desc">Polls GitHub Actions status while dashboard is open</div>
+          </div>
+          <button type="button" id="pref-auto-refresh" class="switch-btn" role="switch" aria-checked="false" aria-label="Auto-refresh every 60 seconds">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: ACTIVITY -->
+    <section id="view-activity" class="view-panel" aria-label="Recent workflow runs">
+      <div class="filter-pills" id="activity-filters">
+        <button type="button" class="filter-pill active" data-filter="all">All Runs</button>
+        <button type="button" class="filter-pill" data-filter="active">Running / Queued</button>
+        <button type="button" class="filter-pill" data-filter="success">Succeeded</button>
+        <button type="button" class="filter-pill" data-filter="stopped">Failed / Canceled</button>
+      </div>
+      <div id="activity-list"></div>
+    </section>
+
+    <!-- VIEW 3: SETUP & PWA -->
+    <section id="view-setup" class="view-panel" aria-label="Token and phone setup">
+      <div class="setup-card">
+        <h2>GitHub Personal Access Token</h2>
+        <p>Stored strictly in this device's browser localStorage and sent only to <span class="code-inline">https://api.github.com</span>.</p>
+
+        <div class="input-group">
+          <label class="input-label" for="pat-input">Fine-Grained PAT (<span class="code-inline">github_pat_...</span>)</label>
+          <div class="input-row">
+            <input type="password" id="pat-input" class="text-input" placeholder="Paste GitHub token..." autocomplete="off" spellcheck="false">
+            <button type="button" id="btn-toggle-pat-vis" class="mini-btn" aria-label="Show or hide token">Show</button>
+          </div>
+        </div>
+
+        <div class="quick-bar" style="margin-bottom: 10px;">
+          <button type="button" id="btn-save-pat" class="action-btn emerald">Save &amp; Connect</button>
+          <button type="button" id="btn-clear-pat" class="action-btn rose">Disconnect</button>
+        </div>
+
+        <div id="settings-faceid-row" class="faceid-row-box">
+          <div>
+            <div style="font-size:0.84rem;font-weight:700;color:var(--text-main);display:flex;align-items:center;gap:7px;">
+              <span>Face ID / Biometric Unlock</span>
+              <span id="settings-faceid-badge" class="faceid-status-pill">Off</span>
+            </div>
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">Unlock instantly on your iPhone without typing a PIN</div>
+          </div>
+          <button type="button" id="btn-enable-faceid-settings" class="action-btn emerald" style="min-height:38px;padding:7px 12px;">
+            Enable Face ID
+          </button>
+        </div>
+
+        <div class="input-group" style="margin-top:6px;">
+          <label class="input-label" for="update-pin-input">App PIN (optional backup or PIN-only save)</label>
+          <input type="password" id="update-pin-input" class="text-input" inputmode="numeric" maxlength="12" placeholder="Enter 4+ digit PIN..." autocomplete="off">
+        </div>
+        <ol class="step-list">
+          <li>On GitHub, open <strong>Settings - Developer settings - Personal access tokens - Fine-grained tokens</strong>.</li>
+          <li>Select your private trading repositories under <strong>Repository access</strong>.</li>
+          <li>Grant Repository permissions: <strong>Actions: Read and write</strong> and <strong>Contents: Read and write</strong> (plus <strong>Variables: Read and write</strong> if using Actions variables).</li>
+        </ol>
+      </div>
+
+      <div class="setup-card">
+        <h2>Put on Phone Home Screen</h2>
+        <p>Safari &amp; Chrome need an HTTPS link to add a home-screen app icon. Publish a zero-secret GitHub Pages link in 1 tap (your token is never included in the published file).</p>
+        <div class="quick-bar" style="margin-bottom: 10px;">
+          <button type="button" id="btn-publish-pages" class="action-btn emerald">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+            1-Tap Home-Screen Link
+          </button>
+          <button type="button" id="btn-download-pwa" class="action-btn">
+            Download Single-File HTML
+          </button>
+        </div>
+        <div id="pages-url-box" class="pages-url-box">
+          <div style="font-size:0.76rem;font-weight:700;color:var(--emerald);margin-bottom:4px;">Home-Screen App Link Ready (wait ~45s on first publish):</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <a id="pages-url-link" class="ext-link" href="https://github.com" target="_blank" rel="noopener noreferrer" style="word-break:break-all;">https://github.com</a>
+            <button type="button" id="btn-copy-pages-url" class="mini-btn play">Copy Link</button>
+          </div>
+        </div>
+        <ol class="step-list" style="margin-top: 10px;">
+          <li>Save your GitHub token above, then tap <strong>1-Tap Home-Screen Link</strong>.</li>
+          <li>Open the generated <span class="code-inline">github.io</span> link in <strong>Safari</strong> (iPhone) or <strong>Chrome</strong> (Android).</li>
+          <li>Tap <strong>Share - Add to Home Screen</strong>, launch the new <strong>Switchboard</strong> icon from your home screen, and set your PIN once.</li>
+        </ol>
+      </div>
+
+      <div class="setup-card">
+        <h2>Configured Workflows</h2>
+        <p>Auto-discovers your Crypto, Commodities, and Forex workflows from your private GitHub repositories after PIN unlock.</p>
+        <div class="quick-bar" style="margin-bottom: 0;">
+          <button type="button" id="btn-add-workflow" class="action-btn">+ Add Workflow</button>
+          <button type="button" id="btn-reset-workflows" class="action-btn">Reset Defaults</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Tab Navigation -->
+  <nav id="app-bottom-nav" class="bottom-nav locked" aria-label="Primary sections">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" id="tab-btn-workflows" data-tab="workflows">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="7" rx="3.5"></rect><circle cx="18.5" cy="7.5" r="1.5"></circle><rect x="2" y="13" width="20" height="7" rx="3.5"></rect><circle cx="5.5" cy="16.5" r="1.5"></circle></svg>
+        <span>Switches</span>
+      </button>
+      <button type="button" class="nav-tab" id="tab-btn-activity" data-tab="activity">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span>Activity</span>
+      </button>
+      <button type="button" class="nav-tab" id="tab-btn-setup" data-tab="setup">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Token &amp; PWA</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Confirmation Bottom Sheet -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-sheet">
+      <h3 id="confirm-title" class="modal-title">Confirm Action</h3>
+      <p id="confirm-desc" class="modal-desc">Are you sure?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="action-btn">Cancel</button>
+        <button type="button" id="btn-confirm-ok" class="action-btn rose">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Workflow Modal -->
+  <div id="wf-editor-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wf-editor-title">
+    <div class="modal-sheet">
+      <h3 id="wf-editor-title" class="modal-title">Add Workflow</h3>
+      <p class="modal-desc">Connect another GitHub Actions workflow YAML file to a toggle card.</p>
+
+      <div class="input-group">
+        <label class="input-label" for="wf-label-input">Display Name</label>
+        <input type="text" id="wf-label-input" class="text-input" placeholder="e.g. Custom Trader">
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="wf-owner-input">GitHub Owner</label>
+        <input type="text" id="wf-owner-input" class="text-input" placeholder="GitHub username">
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="wf-repo-input">Repository Name</label>
+        <input type="text" id="wf-repo-input" class="text-input" placeholder="private-repo-name">
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="wf-file-input">Workflow Filename (inside .github/workflows/)</label>
+        <input type="text" id="wf-file-input" class="text-input" placeholder="workflow.yml">
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="wf-branch-input">Default Branch</label>
+        <input type="text" id="wf-branch-input" class="text-input" value="main">
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="wf-cron-input">Schedule Note</label>
+        <input type="text" id="wf-cron-input" class="text-input" placeholder="e.g. Every 6h · 5h 55m loop">
+      </div>
+      <div class="rule-row" style="border-top: none;">
+        <div>
+          <div class="rule-title">Include YES / NO direction switch</div>
+          <div class="rule-desc">Shows YES / NO repo variable pill on card</div>
+        </div>
+        <button type="button" id="wf-has-side-btn" class="switch-btn" role="switch" aria-checked="true">
+          <span class="switch-knob"></span>
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-wf-cancel" class="action-btn">Cancel</button>
+        <button type="button" id="btn-wf-save" class="action-btn emerald">Save Workflow</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLEAN_SOURCE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const API_BASE = 'https://api.github.com';
+
+    const STORAGE_KEYS = {
+      vault: 'sw_encrypted_vault_v1',
+      faceVault: 'sw_faceid_vault_v1',
+      workflows: 'sw_discovered_wfs_v1',
+      prefs: 'sw_prefs_v1',
+      theme: 'sw_theme_v1',
+      pagesUrl: 'sw_pages_url_v1',
+      legacyPat: 'kalshi_ops_pat_v1'
+    };
+
+    const DEFAULT_WORKFLOWS = [];
+
+    async function deriveAesKey(pin, saltBytes) {
+      const enc = new TextEncoder();
+      const keyMaterial = await window.crypto.subtle.importKey(
+        'raw',
+        enc.encode(pin),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return window.crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: saltBytes,
+          iterations: 100000,
+          hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function bytesToB64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function encryptVaultPayload(pin, payloadObj) {
+      const salt = window.crypto.getRandomValues(new Uint8Array(16));
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(pin, salt);
+      const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
+      const cipherBuf = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, encoded);
+      return JSON.stringify({
+        v: 1,
+        salt: bytesToB64(salt),
+        iv: bytesToB64(iv),
+        ct: bytesToB64(new Uint8Array(cipherBuf))
+      });
+    }
+
+    async function decryptVaultPayload(pin, rawVaultJson) {
+      const parsed = JSON.parse(rawVaultJson);
+      const salt = b64ToBytes(parsed.salt);
+      const iv = b64ToBytes(parsed.iv);
+      const ct = b64ToBytes(parsed.ct);
+      const key = await deriveAesKey(pin, salt);
+      const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+      return JSON.parse(new TextDecoder().decode(new Uint8Array(plainBuf)));
+    }
+
+    const FACEID_DB_NAME = 'sw_faceid_keystore_v1';
+    const FACEID_STORE_NAME = 'keys';
+    const FACEID_KEY_ID = 'device_aes_key';
+
+    function canUseWebAuthnBiometrics() {
+      return Boolean(
+        window.isSecureContext &&
+        window.PublicKeyCredential &&
+        navigator.credentials &&
+        typeof navigator.credentials.create === 'function' &&
+        window.crypto &&
+        window.crypto.subtle
+      );
+    }
+
+    function openFaceIdDb() {
+      return new Promise(function(resolve, reject) {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        try {
+          const req = window.indexedDB.open(FACEID_DB_NAME, 1);
+          req.onupgradeneeded = function(ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(FACEID_STORE_NAME)) {
+              db.createObjectStore(FACEID_STORE_NAME);
+            }
+          };
+          req.onsuccess = function(ev) { resolve(ev.target.result); };
+          req.onerror = function() { reject(req.error || new Error('IndexedDB error')); };
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function saveIdbNonExtractableKey(cryptoKey) {
+      const db = await openFaceIdDb();
+      return new Promise(function(resolve, reject) {
+        const tx = db.transaction(FACEID_STORE_NAME, 'readwrite');
+        tx.objectStore(FACEID_STORE_NAME).put(cryptoKey, FACEID_KEY_ID);
+        tx.oncomplete = function() { db.close(); resolve(true); };
+        tx.onerror = function() { db.close(); reject(tx.error || new Error('Key write failed')); };
+      });
+    }
+
+    async function loadIdbNonExtractableKey() {
+      const db = await openFaceIdDb();
+      return new Promise(function(resolve, reject) {
+        const tx = db.transaction(FACEID_STORE_NAME, 'readonly');
+        const req = tx.objectStore(FACEID_STORE_NAME).get(FACEID_KEY_ID);
+        req.onsuccess = function() { db.close(); resolve(req.result || null); };
+        req.onerror = function() { db.close(); reject(req.error || new Error('Key read failed')); };
+      });
+    }
+
+    async function clearIdbNonExtractableKey() {
+      try {
+        const db = await openFaceIdDb();
+        await new Promise(function(resolve) {
+          const tx = db.transaction(FACEID_STORE_NAME, 'readwrite');
+          tx.objectStore(FACEID_STORE_NAME).delete(FACEID_KEY_ID);
+          tx.oncomplete = function() { db.close(); resolve(true); };
+          tx.onerror = function() { db.close(); resolve(false); };
+        });
+      } catch (e) {}
+    }
+
+    async function derivePrfAesGcmKey(prfBytes) {
+      const hkdfBase = await window.crypto.subtle.importKey(
+        'raw',
+        prfBytes,
+        'HKDF',
+        false,
+        ['deriveKey']
+      );
+      return window.crypto.subtle.deriveKey(
+        {
+          name: 'HKDF',
+          salt: new Uint8Array(32),
+          hash: 'SHA-256',
+          info: new TextEncoder().encode('SW-FaceID-AES-GCM-v1')
+        },
+        hkdfBase,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function bytesToB64Url(bytes) {
+      return bytesToB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function derEcdsaToP1363(derBytes) {
+      if (!derBytes || derBytes.length < 8 || derBytes[0] !== 0x30) return null;
+      let offset = 2;
+      if (derBytes[1] & 0x80) offset = 2 + (derBytes[1] & 0x7f);
+      if (derBytes[offset] !== 0x02) return null;
+      const rLen = derBytes[offset + 1];
+      const rBytes = derBytes.slice(offset + 2, offset + 2 + rLen);
+      offset = offset + 2 + rLen;
+      if (derBytes[offset] !== 0x02) return null;
+      const sLen = derBytes[offset + 1];
+      const sBytes = derBytes.slice(offset + 2, offset + 2 + sLen);
+      const out = new Uint8Array(64);
+      const rTrim = rBytes.length > 32 ? rBytes.slice(rBytes.length - 32) : rBytes;
+      const sTrim = sBytes.length > 32 ? sBytes.slice(sBytes.length - 32) : sBytes;
+      out.set(rTrim, 32 - rTrim.length);
+      out.set(sTrim, 64 - sTrim.length);
+      return out;
+    }
+
+    async function createFaceIdCredentialSession() {
+      const challenge = window.crypto.getRandomValues(new Uint8Array(32));
+      const userId = window.crypto.getRandomValues(new Uint8Array(16));
+      const prfSalt = window.crypto.getRandomValues(new Uint8Array(32));
+      const basePubOpts = {
+        challenge: challenge,
+        rp: { name: 'Workflow Switchboard' },
+        user: {
+          id: userId,
+          name: 'switchboard-owner',
+          displayName: 'Switchboard Face ID'
+        },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },
+          { type: 'public-key', alg: -257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          residentKey: 'preferred',
+          userVerification: 'required'
+        },
+        timeout: 60000
+      };
+
+      let cred = null;
+      try {
+        cred = await navigator.credentials.create({
+          publicKey: Object.assign({}, basePubOpts, {
+            extensions: { prf: { eval: { first: prfSalt } } }
+          })
+        });
+      } catch (extErr) {
+        if (extErr && (extErr.name === 'NotAllowedError' || extErr.name === 'AbortError')) {
+          throw extErr;
+        }
+        cred = await navigator.credentials.create({ publicKey: basePubOpts });
+      }
+
+      if (!cred || !cred.rawId) {
+        throw new Error('Face ID registration cancelled.');
+      }
+
+      const credIdB64 = bytesToB64(new Uint8Array(cred.rawId));
+      const extRes = (typeof cred.getClientExtensionResults === 'function') ? cred.getClientExtensionResults() : {};
+      const prfFirst = extRes && extRes.prf && extRes.prf.results && extRes.prf.results.first
+        ? new Uint8Array(extRes.prf.results.first)
+        : null;
+
+      if (prfFirst && prfFirst.byteLength >= 32) {
+        const prfKey = await derivePrfAesGcmKey(prfFirst);
+        return {
+          key: prfKey,
+          meta: {
+            mode: 'prf',
+            credId: credIdB64,
+            salt: bytesToB64(prfSalt),
+            spki: '',
+            alg: -7
+          }
+        };
+      }
+
+      const idbKey = await window.crypto.subtle.generateKey(
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+      await saveIdbNonExtractableKey(idbKey);
+
+      let spkiB64 = '';
+      let alg = -7;
+      if (cred.response && typeof cred.response.getPublicKey === 'function') {
+        const pkBuf = cred.response.getPublicKey();
+        if (pkBuf) spkiB64 = bytesToB64(new Uint8Array(pkBuf));
+      }
+      if (cred.response && typeof cred.response.getPublicKeyAlgorithm === 'function') {
+        alg = cred.response.getPublicKeyAlgorithm();
+      }
+
+      return {
+        key: idbKey,
+        meta: {
+          mode: 'idb_hw',
+          credId: credIdB64,
+          salt: '',
+          spki: spkiB64,
+          alg: alg
+        }
+      };
+    }
+
+    async function persistFaceIdVault(aesKey, meta, payloadObj) {
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
+      const cipherBuf = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, aesKey, encoded);
+      const record = {
+        v: 1,
+        mode: meta.mode,
+        credId: meta.credId,
+        salt: meta.salt || '',
+        spki: meta.spki || '',
+        alg: typeof meta.alg === 'number' ? meta.alg : -7,
+        iv: bytesToB64(iv),
+        ct: bytesToB64(new Uint8Array(cipherBuf))
+      };
+      safeSetStorage(STORAGE_KEYS.faceVault, JSON.stringify(record));
+    }
+
+    async function unlockWithFaceIdRecord(rawRecordJson) {
+      const rec = JSON.parse(rawRecordJson);
+      const credIdBytes = b64ToBytes(rec.credId);
+      const challenge = window.crypto.getRandomValues(new Uint8Array(32));
+      const expectedChallengeB64Url = bytesToB64Url(challenge);
+
+      const getPubOpts = {
+        challenge: challenge,
+        allowCredentials: [
+          { type: 'public-key', id: credIdBytes, transports: ['internal', 'hybrid'] }
+        ],
+        userVerification: 'required',
+        timeout: 60000
+      };
+      if (rec.mode === 'prf' && rec.salt) {
+        getPubOpts.extensions = { prf: { eval: { first: b64ToBytes(rec.salt) } } };
+      }
+
+      const assertion = await navigator.credentials.get({ publicKey: getPubOpts });
+      if (!assertion || !assertion.response) {
+        throw new Error('Face ID verification did not complete.');
+      }
+
+      const authData = new Uint8Array(assertion.response.authenticatorData);
+      if (authData.byteLength < 37 || (authData[32] & 0x04) === 0) {
+        throw new Error('Biometric user verification required.');
+      }
+
+      const clientJsonStr = new TextDecoder().decode(new Uint8Array(assertion.response.clientDataJSON));
+      const clientData = JSON.parse(clientJsonStr);
+      if (clientData.challenge !== expectedChallengeB64Url) {
+        throw new Error('Face ID challenge mismatch.');
+      }
+
+      let aesKey = null;
+      if (rec.mode === 'prf') {
+        const extRes = (typeof assertion.getClientExtensionResults === 'function') ? assertion.getClientExtensionResults() : {};
+        const prfFirst = extRes && extRes.prf && extRes.prf.results && extRes.prf.results.first
+          ? new Uint8Array(extRes.prf.results.first)
+          : null;
+        if (!prfFirst || prfFirst.byteLength < 32) {
+          throw new Error('Passkey PRF key unavailable on this browser.');
+        }
+        aesKey = await derivePrfAesGcmKey(prfFirst);
+      } else {
+        if (rec.spki && rec.alg === -7) {
+          try {
+            const pubKey = await window.crypto.subtle.importKey(
+              'spki',
+              b64ToBytes(rec.spki),
+              { name: 'ECDSA', namedCurve: 'P-256' },
+              false,
+              ['verify']
+            );
+            const clientHash = new Uint8Array(await window.crypto.subtle.digest('SHA-256', assertion.response.clientDataJSON));
+            const signedBytes = new Uint8Array(authData.byteLength + clientHash.byteLength);
+            signedBytes.set(authData, 0);
+            signedBytes.set(clientHash, authData.byteLength);
+            const p1363Sig = derEcdsaToP1363(new Uint8Array(assertion.response.signature));
+            if (p1363Sig) {
+              const valid = await window.crypto.subtle.verify(
+                { name: 'ECDSA', hash: { name: 'SHA-256' } },
+                pubKey,
+                p1363Sig,
+                signedBytes
+              );
+              if (!valid) throw new Error('Invalid hardware signature.');
+            }
+          } catch (sigErr) {
+            if (sigErr && sigErr.message === 'Invalid hardware signature.') throw sigErr;
+          }
+        }
+        aesKey = await loadIdbNonExtractableKey();
+        if (!aesKey) {
+          throw new Error('Face ID key missing on this browser; use PIN or reset token.');
+        }
+      }
+
+      const plainBuf = await window.crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(rec.iv) },
+        aesKey,
+        b64ToBytes(rec.ct)
+      );
+      const payload = JSON.parse(new TextDecoder().decode(new Uint8Array(plainBuf)));
+      return {
+        payload: payload,
+        key: aesKey,
+        meta: {
+          mode: rec.mode,
+          credId: rec.credId,
+          salt: rec.salt || '',
+          spki: rec.spki || '',
+          alg: rec.alg || -7
+        }
+      };
+    }
+
+    function classifyDiscoveredWorkflow(owner, repoName, wfObj) {
+      const pathStr = String(wfObj.path || '');
+      if (!pathStr.startsWith('.github/workflows/')) return null;
+      const fileName = pathStr.replace('.github/workflows/', '');
+      const hay = (repoName + ' ' + fileName + ' ' + String(wfObj.name || '')).toLowerCase();
+      const isTrader = hay.indexOf('trader') !== -1;
+
+      if (isTrader && hay.indexOf('commodit') !== -1) {
+        return {
+          id: 'commodities-trader',
+          sortOrder: 2,
+          label: 'Commodities',
+          marketCountLabel: '8 Markets',
+          subtitle: '8 Markets · $0.10 Start · 2.3x',
+          category: 'Commodities',
+          badgeTone: 'amber',
+          isTrader: true,
+          hasSideToggle: true,
+          defaultEnabled: wfObj.state === 'active',
+          defaultSide: 'no',
+          defaultInitialBet: '0.10',
+          defaultMultiplier: '2.3',
+          owner: owner,
+          repo: repoName,
+          workflowFile: fileName,
+          branch: 'main',
+          cronLabel: '6h Persistent Loop',
+          maxRuntimeMin: 355,
+          markets: []
+        };
+      }
+      if (isTrader && (hay.indexOf('forex') !== -1 || hay.indexOf('fx') !== -1)) {
+        return {
+          id: 'forex-trader',
+          sortOrder: 3,
+          label: 'Forex',
+          marketCountLabel: '6 FX Pairs',
+          subtitle: '6 FX Pairs · $0.10 Start · 2.3x',
+          category: 'Forex',
+          badgeTone: 'sky',
+          isTrader: true,
+          hasSideToggle: true,
+          defaultEnabled: wfObj.state === 'active',
+          defaultSide: 'no',
+          defaultInitialBet: '0.10',
+          defaultMultiplier: '2.3',
+          owner: owner,
+          repo: repoName,
+          workflowFile: fileName,
+          branch: 'main',
+          cronLabel: '6h Persistent Loop',
+          maxRuntimeMin: 355,
+          markets: []
+        };
+      }
+      if (isTrader) {
+        return {
+          id: 'crypto-trader',
+          sortOrder: 1,
+          label: 'Crypto',
+          marketCountLabel: '9 Coins',
+          subtitle: '9 Coins · $0.10 Start · 2.3x',
+          category: 'Crypto',
+          badgeTone: 'emerald',
+          isTrader: true,
+          hasSideToggle: true,
+          defaultEnabled: wfObj.state === 'active',
+          defaultSide: 'yes',
+          defaultInitialBet: '0.10',
+          defaultMultiplier: '2.3',
+          owner: owner,
+          repo: repoName,
+          workflowFile: fileName,
+          branch: 'main',
+          cronLabel: '6h Persistent Loop',
+          maxRuntimeMin: 355,
+          markets: []
+        };
+      }
+      return {
+        id: 'notifier-' + repoName + '-' + fileName,
+        sortOrder: 10,
+        label: wfObj.name || fileName,
+        subtitle: repoName + ' · ' + fileName,
+        category: 'Notifier',
+        badgeTone: 'sky',
+        isTrader: false,
+        hasSideToggle: false,
+        defaultEnabled: wfObj.state === 'active',
+        owner: owner,
+        repo: repoName,
+        workflowFile: fileName,
+        branch: 'main',
+        cronLabel: 'Background Notifier',
+        maxRuntimeMin: 355,
+        markets: []
+      };
+    }
+
+    async function discoverWorkflowsFromGitHub() {
+      const reposRes = await ghFetch('/user/repos?per_page=100&sort=updated');
+      if (!reposRes.ok || !Array.isArray(reposRes.data)) return [];
+      const privateRepos = reposRes.data.filter(function(r) { return Boolean(r.private); });
+      const candidates = privateRepos.length > 0 ? privateRepos : reposRes.data;
+      const discovered = [];
+
+      await Promise.all(candidates.map(async function(repo) {
+        const owner = (repo.owner && repo.owner.login) ? repo.owner.login : state.username;
+        const wfsRes = await ghFetch('/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo.name) + '/actions/workflows');
+        if (wfsRes.ok && wfsRes.data && Array.isArray(wfsRes.data.workflows)) {
+          wfsRes.data.workflows.forEach(function(wfObj) {
+            const item = classifyDiscoveredWorkflow(owner, repo.name, wfObj);
+            if (item) {
+              item.branch = repo.default_branch || 'main';
+              discovered.push(item);
+            }
+          });
+        }
+      }));
+
+      discovered.sort(function(a, b) {
+        return (a.sortOrder || 99) - (b.sortOrder || 99);
+      });
+      return discovered;
+    }
+
+    const state = {
+      unlocked: false,
+      activePin: '',
+      token: '',
+      username: '',
+      rateRemaining: null,
+      lastSync: null,
+      syncing: false,
+      activeTab: 'workflows',
+      activityFilter: 'all',
+      theme: 'dark',
+      prefs: {
+        cancelOnOff: true,
+        dispatchOnOn: false,
+        restartOnSideChange: true,
+        autoRefresh: false
+      },
+      showNotifiers: false,
+      pagesUrl: '',
+      publishingPages: false,
+      workflows: [],
+      runtime: {},
+      openDrawers: {},
+      draftBets: {},
+      draftMults: {},
+      busyIds: {},
+      editingWfId: null,
+      confirmCallback: null,
+      pollTimer: null,
+      tickTimer: null
+    };
+
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (err) {
+        showToast('Browser blocked localStorage in this frame; state stays in memory.', 'warn');
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (err) {
+        return;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, tone) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast' + (tone === 'error' ? ' error' : tone === 'warn' ? ' warn' : '');
+      el.innerHTML = '<span>' + escapeHtml(msg) + '</span>';
+      container.appendChild(el);
+      setTimeout(function() {
+        if (el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      }, 3800);
+    }
+
+    function openConfirm(title, desc, btnLabel, callback) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      document.getElementById('btn-confirm-ok').textContent = btnLabel || 'Confirm';
+      state.confirmCallback = callback;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeConfirm() {
+      state.confirmCallback = null;
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function normalizeBetDollars(rawVal) {
+      const cleaned = String(rawVal == null ? '' : rawVal).replace(/[$,\s]/g, '');
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num < 0.01 || num > 2000) return null;
+      const decMatch = cleaned.match(/\.(\d+)$/);
+      if (decMatch && decMatch[1].length > 2 && decMatch[1].length <= 4) {
+        return num.toFixed(decMatch[1].length).replace(/0+$/, '').replace(/^(\d+\.\d)$/, '$10');
+      }
+      return num.toFixed(2);
+    }
+
+    function normalizeMultiplier(rawVal) {
+      const cleaned = String(rawVal == null ? '' : rawVal).replace(/[x×\s,]/gi, '');
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num < 1 || num > 10) return null;
+      return String(Math.round(num * 10000) / 10000);
+    }
+
+    function formatLadderPreview(betStr, multStr) {
+      const base = Number(betStr);
+      const mult = Number(String(multStr == null ? '' : multStr).replace(/[x×\s,]/gi, ''));
+      if (!Number.isFinite(base) || base <= 0) {
+        return 'Enter an initial bet between $0.01 and $2,000.00';
+      }
+      if (!Number.isFinite(mult) || mult < 1 || mult > 10) {
+        return 'Enter a loss multiplier between 1.0 and 10.0';
+      }
+      const steps = [];
+      for (let k = 0; k < 5; k++) {
+        const val = Math.min(2000, base * Math.pow(mult, k));
+        steps.push('$' + val.toFixed(2));
+      }
+      return mult + 'x Ladder: ' + steps.join(' → ');
+    }
+
+    function defaultRuntimeFor(wf) {
+      const isEn = wf.defaultEnabled !== undefined ? Boolean(wf.defaultEnabled) : true;
+      return {
+        enabled: isEn,
+        wfStateText: isEn ? 'active' : 'disabled_manually',
+        activeRuns: [],
+        recentRuns: [],
+        side: wf.hasSideToggle ? (wf.defaultSide || 'yes') : null,
+        initialBet: wf.hasSideToggle ? (wf.defaultInitialBet || '0.10') : null,
+        lossMultiplier: wf.hasSideToggle ? (wf.defaultMultiplier || '2.3') : null,
+        sideSource: 'yaml',
+        sidePermissionOk: true,
+        error: null,
+        htmlUrl: 'https://github.com/' + wf.owner + '/' + wf.repo + '/actions/workflows/' + wf.workflowFile
+      };
+    }
+
+    function ensureRuntime() {
+      state.workflows.forEach(function(wf) {
+        if (!state.runtime[wf.id]) {
+          state.runtime[wf.id] = defaultRuntimeFor(wf);
+        }
+      });
+    }
+
+    async function ghFetch(path, options) {
+      const opts = options || {};
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': 'Bearer ' + state.token.trim(),
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      if (opts.body) {
+        headers['Content-Type'] = 'application/json';
+      }
+      try {
+        const res = await fetch(API_BASE + path, {
+          method: opts.method || 'GET',
+          headers: headers,
+          body: opts.body || undefined
+        });
+        const rem = res.headers.get('x-ratelimit-remaining');
+        if (rem !== null) {
+          state.rateRemaining = Number(rem);
+        }
+        if (res.status === 204 || res.status === 202) {
+          return { ok: true, status: res.status, data: null };
+        }
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (parseErr) {
+          data = null;
+        }
+        return { ok: res.ok, status: res.status, data: data };
+      } catch (netErr) {
+        return { ok: false, status: 0, data: { message: netErr && netErr.message ? netErr.message : 'Network error reaching api.github.com' } };
+      }
+    }
+
+    function isActiveRunStatus(status) {
+      return status === 'in_progress' || status === 'queued' || status === 'waiting' || status === 'requested' || status === 'pending';
+    }
+
+    function formatElapsed(isoStart) {
+      if (!isoStart) return '0m';
+      const diffMs = Math.max(0, Date.now() - new Date(isoStart).getTime());
+      const mins = Math.floor(diffMs / 60000);
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      if (hrs > 0) {
+        return hrs + 'h ' + remMins + 'm';
+      }
+      return mins + 'm';
+    }
+
+    function formatClock(dateObj) {
+      if (!dateObj) return '--:--';
+      return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function syncSingleWorkflow(wf) {
+      const encodedFile = encodeURIComponent(wf.workflowFile);
+      const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+      const rt = state.runtime[wf.id] || defaultRuntimeFor(wf);
+
+      const wfRes = await ghFetch(baseRepo + '/actions/workflows/' + encodedFile);
+      if (!wfRes.ok) {
+        rt.error = (wfRes.data && wfRes.data.message) ? wfRes.data.message : ('HTTP ' + wfRes.status);
+        state.runtime[wf.id] = rt;
+        return;
+      }
+
+      rt.error = null;
+      rt.wfStateText = wfRes.data.state || 'active';
+      rt.enabled = rt.wfStateText === 'active';
+      if (wfRes.data.html_url) {
+        rt.htmlUrl = wfRes.data.html_url;
+      }
+
+      const runsRes = await ghFetch(baseRepo + '/actions/workflows/' + encodedFile + '/runs?per_page=5');
+      if (runsRes.ok && runsRes.data && Array.isArray(runsRes.data.workflow_runs)) {
+        rt.recentRuns = runsRes.data.workflow_runs;
+        rt.activeRuns = rt.recentRuns.filter(function(r) {
+          return isActiveRunStatus(r.status);
+        });
+      }
+
+      if (wf.hasSideToggle) {
+        let resolvedFromYaml = false;
+        const pathUrl = baseRepo + '/contents/.github/workflows/' + encodedFile + '?ref=' + encodeURIComponent(wf.branch || 'main');
+        const fileRes = await ghFetch(pathUrl);
+        if (fileRes.ok && fileRes.data && fileRes.data.content) {
+          try {
+            const yamlText = base64ToUtf8(fileRes.data.content);
+            const m = yamlText.match(/^\s*KALSHI_SIDE\s*:\s*["']?(yes|no)["']?\s*(?:#.*)?$/im);
+            if (m && m[1]) {
+              rt.side = m[1].toLowerCase();
+              rt.sideSource = 'yaml';
+              rt.sidePermissionOk = true;
+              resolvedFromYaml = true;
+            }
+            const betMatch = yamlText.match(/^\s*KALSHI_INITIAL_BET_DOLLARS\s*:\s*["']?([0-9]+(?:\.[0-9]+)?)["']?\s*(?:#.*)?$/im);
+            if (betMatch && betMatch[1]) {
+              const norm = normalizeBetDollars(betMatch[1]);
+              if (norm) rt.initialBet = norm;
+            }
+            const multMatch = yamlText.match(/^\s*KALSHI_LOSS_MULTIPLIER\s*:\s*["']?([0-9]+(?:\.[0-9]+)?)["']?\s*(?:#.*)?$/im);
+            if (multMatch && multMatch[1]) {
+              rt.lossMultiplier = String(Number(multMatch[1]));
+            }
+          } catch (yamlErr) {
+            resolvedFromYaml = false;
+          }
+        }
+        if (!rt.initialBet) {
+          const betVarRes = await ghFetch(baseRepo + '/actions/variables/KALSHI_INITIAL_BET_DOLLARS');
+          if (betVarRes.ok && betVarRes.data && betVarRes.data.value) {
+            const normVar = normalizeBetDollars(betVarRes.data.value);
+            if (normVar) rt.initialBet = normVar;
+          } else {
+            rt.initialBet = wf.defaultInitialBet || '0.10';
+          }
+        }
+        if (!rt.lossMultiplier) {
+          const multVarRes = await ghFetch(baseRepo + '/actions/variables/KALSHI_LOSS_MULTIPLIER');
+          if (multVarRes.ok && multVarRes.data && multVarRes.data.value) {
+            const normM = normalizeMultiplier(multVarRes.data.value);
+            if (normM) rt.lossMultiplier = normM;
+          }
+          if (!rt.lossMultiplier) {
+            rt.lossMultiplier = wf.defaultMultiplier || '2.3';
+          }
+        }
+        if (!resolvedFromYaml) {
+          const varRes = await ghFetch(baseRepo + '/actions/variables/KALSHI_SIDE');
+          if (varRes.ok && varRes.data && varRes.data.value) {
+            rt.side = String(varRes.data.value).toLowerCase();
+            rt.sideSource = 'variable';
+            rt.sidePermissionOk = true;
+          } else if (varRes.status === 404) {
+            rt.side = rt.side || wf.defaultSide || 'yes';
+            rt.sidePermissionOk = true;
+          } else if (varRes.status === 403 && !fileRes.ok) {
+            rt.sidePermissionOk = false;
+          }
+        }
+      }
+
+      state.runtime[wf.id] = rt;
+    }
+
+    async function syncAll(silent) {
+      if (!state.token.trim()) {
+        renderAll();
+        if (!silent) {
+          showToast('Preview Mode: add your GitHub PAT in Token & PWA to sync live repos.', 'warn');
+        }
+        return;
+      }
+      if (state.syncing) return;
+      state.syncing = true;
+      document.getElementById('btn-sync').classList.add('spinning');
+
+      const userRes = await ghFetch('/user');
+      if (!userRes.ok) {
+        state.syncing = false;
+        document.getElementById('btn-sync').classList.remove('spinning');
+        const msg = (userRes.data && userRes.data.message) ? userRes.data.message : 'Token check failed';
+        showToast('GitHub auth failed: ' + msg, 'error');
+        renderAll();
+        return;
+      }
+      state.username = (userRes.data && userRes.data.login) ? userRes.data.login : 'GitHub';
+      const ownerInp = document.getElementById('wf-owner-input');
+      if (ownerInp && !ownerInp.value) ownerInp.value = state.username;
+
+      if (!state.workflows || state.workflows.length === 0) {
+        const found = await discoverWorkflowsFromGitHub();
+        if (found.length > 0) {
+          state.workflows = found;
+          ensureRuntime();
+          if (state.activePin) {
+            try {
+              const encVault = await encryptVaultPayload(state.activePin, { token: state.token, workflows: state.workflows });
+              safeSetStorage(STORAGE_KEYS.vault, encVault);
+            } catch (e) {}
+          }
+          if (state.activeFaceSession && state.activeFaceSession.key && state.activeFaceSession.meta) {
+            try {
+              await persistFaceIdVault(state.activeFaceSession.key, state.activeFaceSession.meta, { token: state.token, workflows: state.workflows });
+            } catch (e) {}
+          }
+        }
+      }
+
+      await Promise.all(state.workflows.map(function(wf) {
+        return syncSingleWorkflow(wf);
+      }));
+
+      state.lastSync = new Date();
+      state.syncing = false;
+      document.getElementById('btn-sync').classList.remove('spinning');
+      renderAll();
+      if (!silent) {
+        showToast('Synced all workflows with GitHub.');
+      }
+    }
+
+    async function toggleWorkflowSchedule(wfId) {
+      const wf = state.workflows.find(function(w) { return w.id === wfId; });
+      if (!wf || state.busyIds[wfId]) return;
+      const rt = state.runtime[wfId] || defaultRuntimeFor(wf);
+      const targetEnable = !rt.enabled;
+
+      if (!state.token.trim()) {
+        rt.enabled = targetEnable;
+        rt.wfStateText = targetEnable ? 'active' : 'disabled_manually';
+        if (!targetEnable && state.prefs.cancelOnOff) {
+          rt.activeRuns = [];
+        } else if (targetEnable && state.prefs.dispatchOnOn) {
+          rt.activeRuns = [{
+            id: 9000 + Math.floor(Math.random() * 900),
+            run_number: 101,
+            status: 'in_progress',
+            event: 'workflow_dispatch',
+            run_started_at: new Date().toISOString(),
+            html_url: rt.htmlUrl
+          }];
+        }
+        state.runtime[wfId] = rt;
+        renderAll();
+        showToast(wf.label + ' switched ' + (targetEnable ? 'ON' : 'OFF') + ' (Preview Mode).');
+        return;
+      }
+
+      state.busyIds[wfId] = true;
+      renderAll();
+
+      const encodedFile = encodeURIComponent(wf.workflowFile);
+      const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+      const action = targetEnable ? 'enable' : 'disable';
+      const res = await ghFetch(baseRepo + '/actions/workflows/' + encodedFile + '/' + action, { method: 'PUT' });
+
+      if (!res.ok) {
+        state.busyIds[wfId] = false;
+        const errMsg = (res.data && res.data.message) ? res.data.message : ('HTTP ' + res.status);
+        showToast('Could not ' + action + ' ' + wf.label + ': ' + errMsg, 'error');
+        renderAll();
+        return;
+      }
+
+      let extraNote = '';
+      if (!targetEnable && state.prefs.cancelOnOff && rt.activeRuns.length > 0) {
+        let canceledCount = 0;
+        for (let i = 0; i < rt.activeRuns.length; i++) {
+          const cancelRes = await ghFetch(baseRepo + '/actions/runs/' + rt.activeRuns[i].id + '/cancel', { method: 'POST' });
+          if (cancelRes.ok) canceledCount++;
+        }
+        if (canceledCount > 0) {
+          extraNote = ' & canceled ' + canceledCount + ' active run';
+        }
+      } else if (targetEnable && state.prefs.dispatchOnOn) {
+        const dispRes = await ghFetch(baseRepo + '/actions/workflows/' + encodedFile + '/dispatches', {
+          method: 'POST',
+          body: JSON.stringify({ ref: wf.branch || 'main' })
+        });
+        if (dispRes.ok) {
+          extraNote = ' & triggered immediate run';
+        } else if (dispRes.status === 422) {
+          extraNote = ' (schedule active; YAML lacks workflow_dispatch)';
+        }
+      }
+
+      await syncSingleWorkflow(wf);
+      state.busyIds[wfId] = false;
+      state.lastSync = new Date();
+      renderAll();
+      showToast(wf.label + (targetEnable ? ' enabled' : ' disabled') + extraNote + '.');
+    }
+
+    async function triggerRunNow(wfId) {
+      const wf = state.workflows.find(function(w) { return w.id === wfId; });
+      if (!wf || state.busyIds[wfId]) return;
+      const rt = state.runtime[wfId] || defaultRuntimeFor(wf);
+
+      if (!state.token.trim()) {
+        rt.activeRuns = [{
+          id: 9100 + Math.floor(Math.random() * 800),
+          run_number: 108,
+          status: 'in_progress',
+          event: 'workflow_dispatch',
+          run_started_at: new Date().toISOString(),
+          html_url: rt.htmlUrl
+        }];
+        state.runtime[wfId] = rt;
+        renderAll();
+        showToast('Simulated immediate run for ' + wf.label + ' (Preview Mode).');
+        return;
+      }
+
+      state.busyIds[wfId] = true;
+      renderAll();
+
+      const encodedFile = encodeURIComponent(wf.workflowFile);
+      const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+
+      if (!rt.enabled) {
+        await ghFetch(baseRepo + '/actions/workflows/' + encodedFile + '/enable', { method: 'PUT' });
+      }
+
+      const res = await ghFetch(baseRepo + '/actions/workflows/' + encodedFile + '/dispatches', {
+        method: 'POST',
+        body: JSON.stringify({ ref: wf.branch || 'main' })
+      });
+
+      if (!res.ok) {
+        state.busyIds[wfId] = false;
+        if (res.status === 422) {
+          showToast('YAML does not declare workflow_dispatch; cron schedule is active.', 'warn');
+        } else {
+          const msg = (res.data && res.data.message) ? res.data.message : ('HTTP ' + res.status);
+          showToast('Dispatch failed: ' + msg, 'error');
+        }
+        await syncSingleWorkflow(wf);
+        renderAll();
+        return;
+      }
+
+      showToast('Dispatched ' + wf.label + ' on ' + (wf.branch || 'main') + '.');
+      setTimeout(async function() {
+        await syncSingleWorkflow(wf);
+        state.busyIds[wfId] = false;
+        renderAll();
+      }, 1600);
+    }
+
+    async function cancelWorkflowRuns(wfId, specificRunId) {
+      const wf = state.workflows.find(function(w) { return w.id === wfId; });
+      if (!wf) return;
+      const rt = state.runtime[wfId] || defaultRuntimeFor(wf);
+
+      if (!state.token.trim()) {
+        rt.activeRuns = specificRunId
+          ? rt.activeRuns.filter(function(r) { return String(r.id) !== String(specificRunId); })
+          : [];
+        state.runtime[wfId] = rt;
+        renderAll();
+        showToast('Stopped active loop for ' + wf.label + ' (Preview Mode).');
+        return;
+      }
+
+      state.busyIds[wfId] = true;
+      renderAll();
+      const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+      const targets = specificRunId ? [{ id: specificRunId }] : rt.activeRuns;
+      let stopped = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const res = await ghFetch(baseRepo + '/actions/runs/' + targets[i].id + '/cancel', { method: 'POST' });
+        if (res.ok) stopped++;
+      }
+
+      setTimeout(async function() {
+        await syncSingleWorkflow(wf);
+        state.busyIds[wfId] = false;
+        renderAll();
+      }, 1200);
+
+      showToast(stopped > 0 ? ('Sent cancel signal to ' + stopped + ' run(s).') : 'No active runs needed cancellation.');
+    }
+
+    async function setKalshiSide(wfId, newSide) {
+      const wf = state.workflows.find(function(w) { return w.id === wfId; });
+      if (!wf || !wf.hasSideToggle || state.busyIds[wfId]) return;
+      const rt = state.runtime[wfId] || defaultRuntimeFor(wf);
+      if (rt.side === newSide && state.token.trim()) {
+        showToast(wf.label + ' is already set to ' + newSide.toUpperCase() + '.');
+        return;
+      }
+
+      if (!state.token.trim()) {
+        rt.side = newSide;
+        state.runtime[wf.id] = rt;
+        renderAll();
+        showToast(wf.label + ' side switched to ' + newSide.toUpperCase() + ' (Preview Mode).');
+        return;
+      }
+
+      state.busyIds[wfId] = true;
+      renderAll();
+
+      const encodedFile = encodeURIComponent(wf.workflowFile);
+      const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+      const branch = wf.branch || 'main';
+      let updatedYaml = false;
+      let updatedVar = false;
+
+      // 1. Update hardcoded KALSHI_SIDE inside .github/workflows/<file>.yml if Contents scope is granted
+      const contentsPath = baseRepo + '/contents/.github/workflows/' + encodedFile;
+      const fileRes = await ghFetch(contentsPath + '?ref=' + encodeURIComponent(branch));
+      if (fileRes.ok && fileRes.data && fileRes.data.content && fileRes.data.sha) {
+        try {
+          const yamlText = base64ToUtf8(fileRes.data.content);
+          const sideRegex = /^(\s*KALSHI_SIDE\s*:\s*)["']?(?:yes|no)["']?(\s*(?:#.*)?)$/im;
+          if (sideRegex.test(yamlText)) {
+            const nextYaml = yamlText.replace(sideRegex, '$1"' + newSide + '"$2');
+            if (nextYaml !== yamlText) {
+              const putRes = await ghFetch(contentsPath, {
+                method: 'PUT',
+                body: JSON.stringify({
+                  message: 'Set KALSHI_SIDE to ' + newSide.toUpperCase() + ' via Kalshi Ops PWA',
+                  content: utf8ToBase64(nextYaml),
+                  sha: fileRes.data.sha,
+                  branch: branch
+                })
+              });
+              updatedYaml = putRes.ok;
+            } else {
+              updatedYaml = true;
+            }
+          }
+        } catch (err) {
+          updatedYaml = false;
+        }
+      }
+
+      // 2. Also update KALSHI_SIDE repository variable (if Variables scope is granted)
+      let varRes = await ghFetch(baseRepo + '/actions/variables/KALSHI_SIDE', {
+        method: 'PATCH',
+        body: JSON.stringify({ name: 'KALSHI_SIDE', value: newSide })
+      });
+      if (varRes.status === 404) {
+        varRes = await ghFetch(baseRepo + '/actions/variables', {
+          method: 'POST',
+          body: JSON.stringify({ name: 'KALSHI_SIDE', value: newSide })
+        });
+      }
+      updatedVar = varRes.ok;
+
+      if (!updatedYaml && !updatedVar) {
+        state.busyIds[wfId] = false;
+        showToast('Grant Contents (or Variables): Read & write on ' + wf.repo + ' to flip YES/NO.', 'error');
+        renderAll();
+        return;
+      }
+
+      // 3. If workflow is currently running and restartOnSideChange is ON, restart loop so new side applies right away
+      let restartedNote = '';
+      if (rt.enabled && rt.activeRuns && rt.activeRuns.length > 0 && state.prefs.restartOnSideChange) {
+        for (let i = 0; i < rt.activeRuns.length; i++) {
+          await ghFetch(baseRepo + '/actions/runs/' + rt.activeRuns[i].id + '/cancel', { method: 'POST' });
+        }
+        const disp = await ghFetch(baseRepo + '/actions/workflows/' + encodedFile + '/dispatches', {
+          method: 'POST',
+          body: JSON.stringify({ ref: branch })
+        });
+        if (disp.ok) {
+          restartedNote = ' & restarted live run';
+        }
+      }
+
+      rt.side = newSide;
+      rt.sidePermissionOk = true;
+      state.runtime[wf.id] = rt;
+      await syncSingleWorkflow(wf);
+      state.busyIds[wfId] = false;
+      renderAll();
+      showToast(wf.label + ' set to ' + newSide.toUpperCase() + restartedNote + '.');
+    }
+
+    async function upsertActionsVariable(baseRepo, varName, varVal) {
+      let varRes = await ghFetch(baseRepo + '/actions/variables/' + encodeURIComponent(varName), {
+        method: 'PATCH',
+        body: JSON.stringify({ name: varName, value: String(varVal) })
+      });
+      if (varRes.status === 404) {
+        varRes = await ghFetch(baseRepo + '/actions/variables', {
+          method: 'POST',
+          body: JSON.stringify({ name: varName, value: String(varVal) })
+        });
+      }
+      return varRes.ok;
+    }
+
+    async function applySizingToSingleWorkflow(wf, normBet, normMult) {
+      const rt = state.runtime[wf.id] || defaultRuntimeFor(wf);
+      if (!state.token.trim()) {
+        rt.initialBet = normBet;
+        rt.lossMultiplier = normMult;
+        state.runtime[wf.id] = rt;
+        delete state.draftBets[wf.id];
+        delete state.draftMults[wf.id];
+        return { ok: true, restarted: false };
+      }
+
+      const encodedFile = encodeURIComponent(wf.workflowFile);
+      const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+      const branch = wf.branch || 'main';
+      let updatedYaml = false;
+
+      const contentsPath = baseRepo + '/contents/.github/workflows/' + encodedFile;
+      const fileRes = await ghFetch(contentsPath + '?ref=' + encodeURIComponent(branch));
+      if (fileRes.ok && fileRes.data && fileRes.data.content && fileRes.data.sha) {
+        try {
+          const yamlText = base64ToUtf8(fileRes.data.content);
+          const betRegex = /^(\s*KALSHI_INITIAL_BET_DOLLARS\s*:\s*)["']?[0-9]+(?:\.[0-9]+)?["']?(\s*(?:#.*)?)$/im;
+          const multRegex = /^(\s*KALSHI_LOSS_MULTIPLIER\s*:\s*)["']?[0-9]+(?:\.[0-9]+)?["']?(\s*(?:#.*)?)$/im;
+          let nextYaml = yamlText;
+
+          if (betRegex.test(nextYaml)) {
+            nextYaml = nextYaml.replace(betRegex, '$1"' + normBet + '"$2');
+          } else {
+            const sideAnchorRegex = /^(\s*)(KALSHI_SIDE\s*:.*$)$/im;
+            if (sideAnchorRegex.test(nextYaml)) {
+              nextYaml = nextYaml.replace(sideAnchorRegex, '$1$2\n$1KALSHI_INITIAL_BET_DOLLARS: "' + normBet + '"');
+            }
+          }
+
+          if (multRegex.test(nextYaml)) {
+            nextYaml = nextYaml.replace(multRegex, '$1"' + normMult + '"$2');
+          } else {
+            const betOrSideAnchor = /^(\s*)((?:KALSHI_INITIAL_BET_DOLLARS|KALSHI_SIDE)\s*:.*$)$/im;
+            if (betOrSideAnchor.test(nextYaml)) {
+              nextYaml = nextYaml.replace(betOrSideAnchor, '$1$2\n$1KALSHI_LOSS_MULTIPLIER: "' + normMult + '"');
+            }
+          }
+
+          if (nextYaml !== yamlText) {
+            const putRes = await ghFetch(contentsPath, {
+              method: 'PUT',
+              body: JSON.stringify({
+                message: 'Set initial bet $' + normBet + ' & ' + normMult + 'x multiplier via Switchboard',
+                content: utf8ToBase64(nextYaml),
+                sha: fileRes.data.sha,
+                branch: branch
+              })
+            });
+            updatedYaml = putRes.ok;
+          } else if (betRegex.test(yamlText) || multRegex.test(yamlText)) {
+            updatedYaml = true;
+          }
+        } catch (err) {
+          updatedYaml = false;
+        }
+      }
+
+      const [okBetVar, okMultVar] = await Promise.all([
+        upsertActionsVariable(baseRepo, 'KALSHI_INITIAL_BET_DOLLARS', normBet),
+        upsertActionsVariable(baseRepo, 'KALSHI_LOSS_MULTIPLIER', normMult)
+      ]);
+      const updatedVar = okBetVar || okMultVar;
+
+      if (!updatedYaml && !updatedVar) {
+        return { ok: false, restarted: false };
+      }
+
+      let restarted = false;
+      if (rt.enabled && rt.activeRuns && rt.activeRuns.length > 0 && state.prefs.restartOnSideChange) {
+        for (let i = 0; i < rt.activeRuns.length; i++) {
+          await ghFetch(baseRepo + '/actions/runs/' + rt.activeRuns[i].id + '/cancel', { method: 'POST' });
+        }
+        const disp = await ghFetch(baseRepo + '/actions/workflows/' + encodedFile + '/dispatches', {
+          method: 'POST',
+          body: JSON.stringify({ ref: branch })
+        });
+        restarted = disp.ok;
+      }
+
+      rt.initialBet = normBet;
+      rt.lossMultiplier = normMult;
+      state.runtime[wf.id] = rt;
+      delete state.draftBets[wf.id];
+      delete state.draftMults[wf.id];
+      await syncSingleWorkflow(wf);
+      return { ok: true, restarted: restarted };
+    }
+
+    async function saveWorkflowSizing(wfId, applyAllTraders) {
+      const sourceWf = state.workflows.find(function(w) { return w.id === wfId; });
+      if (!sourceWf || !sourceWf.hasSideToggle) return;
+      const rt = state.runtime[wfId] || defaultRuntimeFor(sourceWf);
+
+      const betInp = document.querySelector('input[data-bet-input="' + wfId + '"]');
+      const multInp = document.querySelector('input[data-mult-input="' + wfId + '"]');
+      const rawBet = betInp ? betInp.value : (state.draftBets[wfId] !== undefined ? state.draftBets[wfId] : (rt.initialBet || '0.10'));
+      const rawMult = multInp ? multInp.value : (state.draftMults[wfId] !== undefined ? state.draftMults[wfId] : (rt.lossMultiplier || '2.3'));
+
+      const normBet = normalizeBetDollars(rawBet);
+      if (!normBet) {
+        showToast('Enter a valid initial bet between $0.01 and $2,000.00.', 'warn');
+        return;
+      }
+      const normMult = normalizeMultiplier(rawMult);
+      if (!normMult) {
+        showToast('Enter a valid loss multiplier between 1.0 and 10.0 (e.g. 2.3).', 'warn');
+        return;
+      }
+
+      const targets = applyAllTraders
+        ? state.workflows.filter(function(w) { return Boolean(w.hasSideToggle); })
+        : [sourceWf];
+
+      if (targets.some(function(w) { return Boolean(state.busyIds[w.id]); })) return;
+
+      targets.forEach(function(w) { state.busyIds[w.id] = true; });
+      renderAll();
+
+      let okCount = 0;
+      let restartCount = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const res = await applySizingToSingleWorkflow(targets[i], normBet, normMult);
+        if (res.ok) okCount++;
+        if (res.restarted) restartCount++;
+      }
+
+      targets.forEach(function(w) { state.busyIds[w.id] = false; });
+      renderAll();
+
+      if (okCount === 0) {
+        showToast('Grant Contents & Workflows: Read and write on your token to update bet sizing.', 'error');
+        return;
+      }
+
+      const restartMsg = restartCount > 0 ? (' & restarted ' + restartCount + ' live run(s)') : '';
+      if (applyAllTraders && targets.length > 1) {
+        showToast('Set $' + normBet + ' start & ' + normMult + 'x multiplier across all ' + okCount + ' traders' + restartMsg + '.');
+      } else {
+        showToast(sourceWf.label + ' set to $' + normBet + ' start & ' + normMult + 'x multiplier' + restartMsg + '.');
+      }
+    }
+
+    async function pauseAllTraders() {
+      const traders = state.workflows.filter(function(w) { return w.isTrader !== false; });
+      if (!state.token.trim()) {
+        traders.forEach(function(w) {
+          const rt = state.runtime[w.id] || defaultRuntimeFor(w);
+          rt.enabled = false;
+          rt.wfStateText = 'disabled_manually';
+          rt.activeRuns = [];
+          state.runtime[w.id] = rt;
+        });
+        renderAll();
+        showToast('Paused all trading schedules & runs (Preview Mode).');
+        return;
+      }
+
+      showToast('Pausing all trading workflows...');
+      for (let i = 0; i < traders.length; i++) {
+        const wf = traders[i];
+        const rt = state.runtime[wf.id] || defaultRuntimeFor(wf);
+        const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+        await ghFetch(baseRepo + '/actions/workflows/' + encodeURIComponent(wf.workflowFile) + '/disable', { method: 'PUT' });
+        for (let j = 0; j < rt.activeRuns.length; j++) {
+          await ghFetch(baseRepo + '/actions/runs/' + rt.activeRuns[j].id + '/cancel', { method: 'POST' });
+        }
+      }
+      await syncAll(true);
+      showToast('All trading workflows disabled and active loops canceled.');
+    }
+
+    async function resumeAllWorkflows() {
+      if (!state.token.trim()) {
+        state.workflows.forEach(function(w) {
+          const rt = state.runtime[w.id] || defaultRuntimeFor(w);
+          rt.enabled = true;
+          rt.wfStateText = 'active';
+          state.runtime[w.id] = rt;
+        });
+        renderAll();
+        showToast('Enabled all workflow cron schedules (Preview Mode).');
+        return;
+      }
+
+      showToast('Enabling all workflow schedules...');
+      for (let i = 0; i < state.workflows.length; i++) {
+        const wf = state.workflows[i];
+        const baseRepo = '/repos/' + encodeURIComponent(wf.owner) + '/' + encodeURIComponent(wf.repo);
+        await ghFetch(baseRepo + '/actions/workflows/' + encodeURIComponent(wf.workflowFile) + '/enable', { method: 'PUT' });
+      }
+      await syncAll(true);
+      showToast('All workflow schedules enabled.');
+    }
+
+    function renderSummary() {
+      ensureRuntime();
+      const isLive = Boolean(state.token.trim());
+      const connDot = document.getElementById('conn-dot');
+      const connText = document.getElementById('conn-text');
+      const banner = document.getElementById('preview-banner');
+
+      if (isLive) {
+        connDot.classList.add('live');
+        connText.textContent = state.username ? ('Live · @' + state.username) : 'Live · GitHub API';
+        banner.classList.add('hidden');
+      } else {
+        connDot.classList.remove('live');
+        connText.textContent = 'Preview Mode · No Token';
+        banner.classList.remove('hidden');
+      }
+
+      let enabledCount = 0;
+      let runningCount = 0;
+      state.workflows.forEach(function(wf) {
+        const rt = state.runtime[wf.id];
+        if (rt && rt.enabled) enabledCount++;
+        if (rt && rt.activeRuns) runningCount += rt.activeRuns.length;
+      });
+
+      const tradersOnly = state.workflows.filter(function(w) { return w.isTrader !== false; });
+      let tradersEnabled = 0;
+      tradersOnly.forEach(function(w) {
+        if (state.runtime[w.id] && state.runtime[w.id].enabled) tradersEnabled++;
+      });
+
+      document.getElementById('metric-enabled').textContent = tradersEnabled + ' / ' + tradersOnly.length;
+      document.getElementById('metric-running').textContent = String(runningCount);
+      document.getElementById('metric-sync').textContent = state.lastSync ? formatClock(state.lastSync) : (isLive ? 'Pending' : 'Preview');
+      document.getElementById('metric-rate').textContent = (isLive && state.rateRemaining !== null)
+        ? (state.rateRemaining + ' API left')
+        : (isLive ? 'Token saved' : '2.3x sizing ready');
+
+      document.getElementById('pref-cancel-on-off').setAttribute('aria-checked', String(Boolean(state.prefs.cancelOnOff)));
+      document.getElementById('pref-dispatch-on-on').setAttribute('aria-checked', String(Boolean(state.prefs.dispatchOnOn)));
+      document.getElementById('pref-restart-on-side').setAttribute('aria-checked', String(Boolean(state.prefs.restartOnSideChange)));
+      document.getElementById('pref-auto-refresh').setAttribute('aria-checked', String(Boolean(state.prefs.autoRefresh)));
+
+      const pagesBox = document.getElementById('pages-url-box');
+      const pagesLink = document.getElementById('pages-url-link');
+      if (state.pagesUrl) {
+        pagesBox.classList.add('visible');
+        pagesLink.href = state.pagesUrl;
+        pagesLink.textContent = state.pagesUrl;
+      } else {
+        pagesBox.classList.remove('visible');
+      }
+    }
+
+    function buildSingleCardHtml(wf, isLive) {
+      const rt = state.runtime[wf.id] || defaultRuntimeFor(wf);
+      const busy = Boolean(state.busyIds[wf.id]);
+      const drawerOpen = Boolean(state.openDrawers[wf.id]);
+      const activeRun = rt.activeRuns && rt.activeRuns.length > 0 ? rt.activeRuns[0] : null;
+      const latestRun = rt.recentRuns && rt.recentRuns.length > 0 ? rt.recentRuns[0] : null;
+
+      let runnerText = isLive
+        ? (rt.enabled ? 'Enabled · Waiting for next 15m/6h window' : 'Off · Cron schedule paused')
+        : (rt.enabled ? 'ON in preview · Ready to trade ' + (rt.side || 'yes').toUpperCase() : 'OFF in preview · Paused');
+      let dotClass = 'pulse-dot';
+      let progressPct = 0;
+
+      if (rt.error) {
+        runnerText = 'API Error: ' + rt.error;
+      } else if (activeRun) {
+        const startedIso = activeRun.run_started_at || activeRun.created_at;
+        const elapsedStr = formatElapsed(startedIso);
+        const diffMin = startedIso ? Math.max(1, Math.floor((Date.now() - new Date(startedIso).getTime()) / 60000)) : 5;
+        const maxMin = wf.maxRuntimeMin || 355;
+        progressPct = Math.min(100, Math.round((diffMin / maxMin) * 100));
+        if (activeRun.status === 'in_progress') {
+          dotClass = 'pulse-dot running';
+          runnerText = 'Running #' + (activeRun.run_number || '') + ' · ' + elapsedStr + ' / 5h 55m';
+        } else {
+          dotClass = 'pulse-dot queued';
+          runnerText = 'Queued #' + (activeRun.run_number || '') + ' · Starting runner';
+        }
+      } else if (latestRun) {
+        const conc = latestRun.conclusion || latestRun.status || 'done';
+        runnerText = 'Last #' + latestRun.run_number + ': ' + conc + ' (' + formatElapsed(latestRun.updated_at || latestRun.created_at) + ' ago)';
+      }
+
+      let sideBlockHtml = '';
+      const activeBet = rt.initialBet || wf.defaultInitialBet || '0.10';
+      const activeMult = rt.lossMultiplier || wf.defaultMultiplier || '2.3';
+      const badgeCategoryText = wf.hasSideToggle
+        ? ((wf.label || 'Trader') + ' · $' + activeBet + ' · ' + activeMult + 'x')
+        : (wf.category || 'Workflow');
+      const subtitleText = (wf.hasSideToggle && wf.marketCountLabel)
+        ? (wf.marketCountLabel + ' · $' + activeBet + ' Start · ' + activeMult + 'x')
+        : (wf.subtitle || (wf.owner + '/' + wf.repo + ' · ' + wf.workflowFile));
+
+      if (wf.hasSideToggle) {
+        const curSide = rt.side === 'no' ? 'no' : 'yes';
+        const yesClass = curSide === 'yes' ? 'side-big-btn active-yes' : 'side-big-btn';
+        const noClass = curSide === 'no' ? 'side-big-btn active-no' : 'side-big-btn';
+        const yesCheck = curSide === 'yes' ? '&#10003; ' : '';
+        const noCheck = curSide === 'no' ? '&#10003; ' : '';
+        const draftBetVal = state.draftBets[wf.id] !== undefined ? state.draftBets[wf.id] : activeBet;
+        const draftMultVal = state.draftMults[wf.id] !== undefined ? state.draftMults[wf.id] : activeMult;
+        const previewBetNorm = normalizeBetDollars(draftBetVal);
+        const previewMultNorm = normalizeMultiplier(draftMultVal);
+
+        const betPresets = ['0.10', '0.25', '0.50', '1.00'];
+        const betPresetHtml = betPresets.map(function(pVal) {
+          const isCur = (previewBetNorm || activeBet) === pVal;
+          return '<button type="button" class="bet-chip' + (isCur ? ' active' : '') + '" data-action="preset-bet" data-id="' + escapeHtml(wf.id) + '" data-val="' + pVal + '" ' + (busy ? 'disabled' : '') + '>$' + pVal + '</button>';
+        }).join('');
+
+        const multPresets = ['2', '2.3', '2.5', '3'];
+        const multPresetHtml = multPresets.map(function(mVal) {
+          const isCur = (previewMultNorm || activeMult) === mVal;
+          return '<button type="button" class="bet-chip' + (isCur ? ' active' : '') + '" data-action="preset-mult" data-id="' + escapeHtml(wf.id) + '" data-val="' + mVal + '" ' + (busy ? 'disabled' : '') + '>' + mVal + 'x</button>';
+        }).join('');
+
+        sideBlockHtml =
+          '<div class="side-selector-box" role="group" aria-label="' + escapeHtml(wf.label) + ' YES or NO direction">' +
+            '<div class="side-selector-header">' +
+              '<span>Bet Direction (KALSHI_SIDE)</span>' +
+              '<span style="color:' + (curSide === 'yes' ? 'var(--emerald)' : 'var(--rose)') + ';">Active: ' + curSide.toUpperCase() + '</span>' +
+            '</div>' +
+            '<div class="side-grid">' +
+              '<button type="button" class="' + yesClass + '" data-action="set-side" data-id="' + escapeHtml(wf.id) + '" data-side="yes" ' + (busy ? 'disabled' : '') + '>' + yesCheck + 'YES</button>' +
+              '<button type="button" class="' + noClass + '" data-action="set-side" data-id="' + escapeHtml(wf.id) + '" data-side="no" ' + (busy ? 'disabled' : '') + '>' + noCheck + 'NO</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bet-selector-box" role="group" aria-label="' + escapeHtml(wf.label) + ' initial bet and loss multiplier">' +
+            '<div class="side-selector-header">' +
+              '<span>Bet Sizing &amp; Loss Multiplier</span>' +
+              '<span style="color:var(--sky);">Active: $' + escapeHtml(activeBet) + ' · ' + escapeHtml(activeMult) + 'x</span>' +
+            '</div>' +
+            '<div class="sizing-two-col">' +
+              '<div class="sizing-field-col">' +
+                '<span class="sizing-mini-label">Initial Bet</span>' +
+                '<label class="bet-input-wrap">' +
+                  '<span class="bet-prefix">$</span>' +
+                  '<input type="text" inputmode="decimal" class="bet-dollar-input" data-bet-input="' + escapeHtml(wf.id) + '" value="' + escapeHtml(draftBetVal) + '" placeholder="0.10" autocomplete="off" aria-label="' + escapeHtml(wf.label) + ' initial bet in dollars" ' + (busy ? 'disabled' : '') + '>' +
+                '</label>' +
+              '</div>' +
+              '<div class="sizing-field-col">' +
+                '<span class="sizing-mini-label">Loss Multiplier</span>' +
+                '<label class="bet-input-wrap">' +
+                  '<input type="text" inputmode="decimal" class="bet-dollar-input mult-num-input" data-mult-input="' + escapeHtml(wf.id) + '" value="' + escapeHtml(draftMultVal) + '" placeholder="2.3" autocomplete="off" aria-label="' + escapeHtml(wf.label) + ' loss multiplier" ' + (busy ? 'disabled' : '') + '>' +
+                  '<span class="mult-suffix">&times;</span>' +
+                '</label>' +
+              '</div>' +
+            '</div>' +
+            '<div class="bet-presets-row">' +
+              '<div class="bet-chip-group">' + betPresetHtml + '</div>' +
+              '<div class="bet-chip-group">' + multPresetHtml + '</div>' +
+            '</div>' +
+            '<div class="bet-input-row">' +
+              '<button type="button" class="bet-save-btn" data-action="save-sizing" data-id="' + escapeHtml(wf.id) + '" ' + (busy ? 'disabled' : '') + '>Save ' + escapeHtml(wf.label) + '</button>' +
+              '<button type="button" class="bet-all-btn" data-action="save-sizing-all" data-id="' + escapeHtml(wf.id) + '" title="Apply this Initial Bet and Loss Multiplier to Crypto, Commodities, and Forex" ' + (busy ? 'disabled' : '') + '>Apply to All 3</button>' +
+            '</div>' +
+            '<div class="bet-ladder-note" data-ladder-preview="' + escapeHtml(wf.id) + '">' +
+              escapeHtml(formatLadderPreview(previewBetNorm || draftBetVal, previewMultNorm || draftMultVal)) +
+            '</div>' +
+          '</div>';
+      }
+
+      const tickersHtml = (wf.markets || []).map(function(m) {
+        return '<span class="ticker-chip">' + escapeHtml(m) + '</span>';
+      }).join('');
+
+      const customDeleteBtn = wf.isCustom
+        ? '<button type="button" class="mini-btn stop" data-action="delete-wf" data-id="' + escapeHtml(wf.id) + '">Remove</button>'
+        : '';
+
+      return (
+        '<article class="wf-card' + (rt.enabled ? ' is-enabled' : '') + '">' +
+          '<div class="wf-top">' +
+            '<div class="wf-info">' +
+              '<div class="wf-badges">' +
+                '<span class="badge ' + escapeHtml(wf.badgeTone || 'emerald') + '">' + escapeHtml(badgeCategoryText) + '</span>' +
+                (rt.enabled ? '<span class="badge emerald">ON</span>' : '<span class="badge rose">OFF</span>') +
+              '</div>' +
+              '<h2 class="wf-title" style="font-size:1.12rem;">' + escapeHtml(wf.label) + '</h2>' +
+              '<div class="wf-repo">' + escapeHtml(subtitleText) + '</div>' +
+            '</div>' +
+            '<div class="toggle-wrap">' +
+              '<button type="button" class="switch-btn" role="switch" aria-checked="' + String(Boolean(rt.enabled)) + '" aria-label="Toggle ' + escapeHtml(wf.label) + '" data-action="toggle-wf" data-id="' + escapeHtml(wf.id) + '" ' + (busy ? 'disabled' : '') + '>' +
+                '<span class="switch-knob"></span>' +
+              '</button>' +
+              '<span class="toggle-state-label' + (rt.enabled ? ' on' : '') + '">' + (busy ? 'WAIT...' : (rt.enabled ? 'ON' : 'OFF')) + '</span>' +
+            '</div>' +
+          '</div>' +
+
+          sideBlockHtml +
+
+          '<div class="runner-box">' +
+            '<div class="runner-row">' +
+              '<div class="runner-left">' +
+                '<span class="' + dotClass + '"></span>' +
+                '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(runnerText) + '</span>' +
+              '</div>' +
+              '<div class="mini-actions">' +
+                (activeRun
+                  ? '<button type="button" class="mini-btn stop" data-action="stop-run" data-id="' + escapeHtml(wf.id) + '" ' + (busy ? 'disabled' : '') + '>Stop</button>'
+                  : '<button type="button" class="mini-btn play" data-action="run-now" data-id="' + escapeHtml(wf.id) + '" ' + (busy ? 'disabled' : '') + '>Run Now</button>') +
+                '<button type="button" class="mini-btn" data-action="toggle-drawer" data-id="' + escapeHtml(wf.id) + '">' + (drawerOpen ? 'Hide' : 'Markets') + '</button>' +
+              '</div>' +
+            '</div>' +
+            (activeRun ? '<div class="progress-track"><div class="progress-fill" style="width:' + progressPct + '%;"></div></div>' : '') +
+          '</div>' +
+
+          '<div class="wf-drawer' + (drawerOpen ? ' open' : '') + '">' +
+            (tickersHtml ? '<div class="ticker-wrap">' + tickersHtml + '</div>' : '') +
+            '<div class="drawer-meta">' +
+              '<div><strong>Repo:</strong> ' + escapeHtml(wf.owner + '/' + wf.repo + ' (' + wf.workflowFile + ')') + '</div>' +
+              '<div><strong>Schedule:</strong> ' + escapeHtml(wf.cronLabel || 'Scheduled') + '</div>' +
+              (wf.engine ? '<div><strong>Engine:</strong> ' + escapeHtml(wf.engine) + '</div>' : '') +
+            '</div>' +
+            '<div class="drawer-links">' +
+              '<a class="ext-link" href="' + escapeHtml(rt.htmlUrl) + '" target="_blank" rel="noopener noreferrer">Open on GitHub &#8599;</a>' +
+              (activeRun && activeRun.html_url ? '<a class="ext-link" href="' + escapeHtml(activeRun.html_url) + '" target="_blank" rel="noopener noreferrer">Live Run Logs &#8599;</a>' : '') +
+              customDeleteBtn +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }
+
+    function renderWorkflowCards() {
+      const container = document.getElementById('workflow-cards');
+      const isLive = Boolean(state.token.trim());
+      const traders = state.workflows.filter(function(w) { return w.isTrader !== false; });
+      const notifiers = state.workflows.filter(function(w) { return w.isTrader === false; });
+
+      let html = traders.map(function(wf) {
+        return buildSingleCardHtml(wf, isLive);
+      }).join('');
+
+      if (notifiers.length > 0) {
+        html +=
+          '<button type="button" class="notifier-toggle-bar" data-action="toggle-notifiers">' +
+            '<span>Background ntfy Notifiers (' + notifiers.length + ')</span>' +
+            '<span>' + (state.showNotifiers ? 'Hide &#9652;' : 'Show &#9662;') + '</span>' +
+          '</button>';
+        if (state.showNotifiers) {
+          html += notifiers.map(function(wf) {
+            return buildSingleCardHtml(wf, isLive);
+          }).join('');
+        }
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderActivity() {
+      const listEl = document.getElementById('activity-list');
+      const isLive = Boolean(state.token.trim());
+      const allRuns = [];
+
+      state.workflows.forEach(function(wf) {
+        const rt = state.runtime[wf.id];
+        if (!rt) return;
+        const sourceList = (rt.recentRuns && rt.recentRuns.length > 0) ? rt.recentRuns : (rt.activeRuns || []);
+        sourceList.forEach(function(r) {
+          allRuns.push({ wf: wf, run: r });
+        });
+      });
+
+      allRuns.sort(function(a, b) {
+        const ta = new Date(a.run.created_at || a.run.run_started_at || 0).getTime();
+        const tb = new Date(b.run.created_at || b.run.run_started_at || 0).getTime();
+        return tb - ta;
+      });
+
+      const filtered = allRuns.filter(function(item) {
+        const st = item.run.status;
+        const conc = item.run.conclusion;
+        if (state.activityFilter === 'active') return isActiveRunStatus(st);
+        if (state.activityFilter === 'success') return conc === 'success';
+        if (state.activityFilter === 'stopped') return conc === 'failure' || conc === 'cancelled' || conc === 'timed_out';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML =
+          '<div class="empty-box">' +
+            (isLive
+              ? 'No workflow runs match this filter yet. Tap Sync in the top bar to refresh.'
+              : 'Connect your GitHub Personal Access Token in the Token &amp; PWA tab to view live run history and logs across all 4 workflows.') +
+          '</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function(item) {
+        const r = item.run;
+        const active = isActiveRunStatus(r.status);
+        let badgeTone = 'sky';
+        let label = r.conclusion || r.status;
+        if (active) {
+          badgeTone = 'emerald';
+          label = r.status === 'in_progress' ? 'Running' : 'Queued';
+        } else if (r.conclusion === 'success') {
+          badgeTone = 'emerald';
+          label = 'Success';
+        } else if (r.conclusion === 'cancelled' || r.conclusion === 'failure') {
+          badgeTone = 'rose';
+          label = r.conclusion;
+        }
+
+        return (
+          '<div class="run-item">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="wf-badges">' +
+                '<span class="badge ' + badgeTone + '">' + escapeHtml(label) + '</span>' +
+                '<span class="badge">' + escapeHtml(r.event || 'schedule') + '</span>' +
+              '</div>' +
+              '<div class="run-title">' + escapeHtml(item.wf.label) + ' ' + (r.run_number ? ('#' + r.run_number) : '') + '</div>' +
+              '<div class="run-sub">' + escapeHtml(item.wf.repo) + ' · ' + formatElapsed(r.run_started_at || r.created_at) + ' ago</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+              (active ? '<button type="button" class="mini-btn stop" data-action="cancel-specific-run" data-id="' + escapeHtml(item.wf.id) + '" data-run="' + escapeHtml(r.id) + '">Cancel</button>' : '') +
+              (r.html_url ? '<a class="mini-btn" style="text-decoration:none;" href="' + escapeHtml(r.html_url) + '" target="_blank" rel="noopener noreferrer">Logs &#8599;</a>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderWorkflowCards();
+      renderActivity();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['workflows', 'activity', 'setup'].forEach(function(name) {
+        const panel = document.getElementById('view-' + name);
+        const btn = document.getElementById('tab-btn-' + name);
+        if (name === tabName) {
+          panel.classList.add('active');
+          btn.classList.add('active');
+        } else {
+          panel.classList.remove('active');
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('meta-theme-color').setAttribute('content', state.theme === 'light' ? '#f1f5f9' : '#090d16');
+    }
+
+    function updateAutoRefreshTimer() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      if (state.prefs.autoRefresh) {
+        state.pollTimer = setInterval(function() {
+          if (state.token.trim()) {
+            syncAll(true);
+          }
+        }, 60000);
+      }
+    }
+
+    function generateAppleTouchPngIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.roundRect(26, 40, 128, 42, 21);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(133, 61, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(26, 98, 128, 42, 21);
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(47, 119, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pngUrl = canvas.toDataURL('image/png');
+        document.getElementById('pwa-apple-icon').setAttribute('href', pngUrl);
+      } catch (err) {
+        return;
+      }
+    }
+
+    async function publishHomeScreenPages() {
+      if (!state.token.trim()) {
+        showToast('Save your GitHub token right above first, then tap 1-Tap Home-Screen Link.', 'warn');
+        document.getElementById('pat-input').focus();
+        return;
+      }
+      if (state.publishingPages) return;
+      state.publishingPages = true;
+      const btn = document.getElementById('btn-publish-pages');
+      const origText = btn.textContent;
+      btn.textContent = 'Publishing...';
+      btn.disabled = true;
+
+      const userRes = await ghFetch('/user');
+      if (!userRes.ok || !userRes.data || !userRes.data.login) {
+        state.publishingPages = false;
+        btn.textContent = origText;
+        btn.disabled = false;
+        showToast('Could not verify GitHub username with this token.', 'error');
+        return;
+      }
+      const owner = userRes.data.login;
+      state.username = owner;
+      const repoName = 'workflow-switchboard-pwa';
+      const baseRepo = '/repos/' + encodeURIComponent(owner) + '/' + repoName;
+
+      const checkRepo = await ghFetch(baseRepo);
+      if (checkRepo.status === 404) {
+        const createRes = await ghFetch('/user/repos', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: repoName,
+            description: 'Encrypted single-file workflow switchboard PWA',
+            private: false,
+            auto_init: false
+          })
+        });
+        if (!createRes.ok) {
+          state.publishingPages = false;
+          btn.textContent = origText;
+          btn.disabled = false;
+          showToast('Token needs All Repositories + Administration: Read & write to auto-create Pages repo (or use Download HTML).', 'warn');
+          return;
+        }
+      }
+
+      const existingIdx = await ghFetch(baseRepo + '/contents/index.html');
+      const putPayload = {
+        message: 'Publish encrypted workflow switchboard PWA',
+        content: utf8ToBase64(CLEAN_SOURCE_HTML),
+        branch: 'main'
+      };
+      if (existingIdx.ok && existingIdx.data && existingIdx.data.sha) {
+        putPayload.sha = existingIdx.data.sha;
+      }
+      const putIdx = await ghFetch(baseRepo + '/contents/index.html', {
+        method: 'PUT',
+        body: JSON.stringify(putPayload)
+      });
+      if (!putIdx.ok) {
+        state.publishingPages = false;
+        btn.textContent = origText;
+        btn.disabled = false;
+        showToast('Could not upload index.html (check Contents: Read & write permission).', 'error');
+        return;
+      }
+
+      await ghFetch(baseRepo + '/pages', {
+        method: 'POST',
+        body: JSON.stringify({ source: { branch: 'main', path: '/' } })
+      });
+
+      const liveUrl = 'https://' + owner + '.github.io/' + repoName + '/';
+      state.pagesUrl = liveUrl;
+      safeSetStorage(STORAGE_KEYS.pagesUrl, liveUrl);
+
+      state.publishingPages = false;
+      btn.textContent = origText;
+      btn.disabled = false;
+      renderSummary();
+      showToast('Published! Open the github.io link in Safari -> Share -> Add to Home Screen.');
+    }
+
+    function copyTextSafe(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() {
+          showToast('Copied Home-Screen URL to clipboard.');
+        }).catch(function() {
+          fallbackCopyText(txt);
+        });
+      } else {
+        fallbackCopyText(txt);
+      }
+    }
+
+    function fallbackCopyText(txt) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied Home-Screen URL to clipboard.');
+      } catch (err) {
+        showToast('Tap and hold the link to copy.', 'warn');
+      }
+    }
+
+    function downloadStandaloneHtml() {
+      try {
+        const blob = new Blob([CLEAN_SOURCE_HTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'workflow-switchboard-pwa.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+        showToast('Downloaded clean workflow-switchboard-pwa.html (zero secrets).');
+      } catch (err) {
+        showToast('Use the top-right Download icon to save the HTML file.', 'warn');
+      }
+    }
+
+    function refreshFaceIdSettingsBadge() {
+      const hasFace = Boolean(safeGetStorage(STORAGE_KEYS.faceVault));
+      const badge = document.getElementById('settings-faceid-badge');
+      const btn = document.getElementById('btn-enable-faceid-settings');
+      const row = document.getElementById('settings-faceid-row');
+      if (!badge || !btn || !row) return;
+      if (!canUseWebAuthnBiometrics()) {
+        badge.textContent = 'HTTPS / Safari Only';
+      }
+      row.style.display = 'flex';
+      if (hasFace) {
+        badge.textContent = 'Enabled';
+        badge.classList.add('active');
+        btn.textContent = 'Re-Enroll Face ID';
+        btn.classList.remove('emerald');
+      } else {
+        badge.textContent = 'Off';
+        badge.classList.remove('active');
+        btn.textContent = 'Enable Face ID';
+        btn.classList.add('emerald');
+      }
+    }
+
+    function updateLockScreenView() {
+      const lockEl = document.getElementById('lock-screen');
+      const shellEl = document.getElementById('app-main-shell');
+      const navEl = document.getElementById('app-bottom-nav');
+      const pinMode = document.getElementById('lock-mode-pin');
+      const setupMode = document.getElementById('lock-mode-setup');
+      const faceUnlockWrap = document.getElementById('faceid-unlock-wrap');
+      const pinDivider = document.getElementById('pin-fallback-divider');
+      const pinFields = document.getElementById('pin-unlock-fields');
+      const setupFaceWrap = document.getElementById('setup-faceid-wrap');
+      const unlockSub = document.getElementById('lock-unlock-sub');
+
+      refreshFaceIdSettingsBadge();
+
+      if (state.unlocked) {
+        lockEl.classList.add('hidden');
+        shellEl.classList.remove('locked');
+        navEl.classList.remove('locked');
+        return;
+      }
+
+      lockEl.classList.remove('hidden');
+      shellEl.classList.add('locked');
+      navEl.classList.add('locked');
+
+      const bioSupported = canUseWebAuthnBiometrics() && state.platformAuthAvailable !== false;
+      if (setupFaceWrap) {
+        setupFaceWrap.style.display = 'block';
+      }
+
+      const hasPinVault = Boolean(safeGetStorage(STORAGE_KEYS.vault));
+      const hasFaceVault = Boolean(safeGetStorage(STORAGE_KEYS.faceVault)) && bioSupported;
+
+      if (hasPinVault || hasFaceVault) {
+        pinMode.style.display = 'block';
+        setupMode.style.display = 'none';
+        if (faceUnlockWrap) faceUnlockWrap.style.display = hasFaceVault ? 'block' : 'none';
+        if (pinFields) pinFields.style.display = hasPinVault ? 'block' : 'none';
+        if (pinDivider) pinDivider.style.display = (hasFaceVault && hasPinVault) ? 'flex' : 'none';
+        if (unlockSub) {
+          unlockSub.textContent = (hasFaceVault && hasPinVault)
+            ? 'Tap below to unlock with Face ID, or enter your backup PIN.'
+            : (hasFaceVault ? 'Tap below to unlock your token with Face ID.' : 'Enter your PIN to decrypt your token on this device.');
+        }
+      } else {
+        pinMode.style.display = 'none';
+        setupMode.style.display = 'block';
+      }
+    }
+
+    function lockAppNow() {
+      state.unlocked = false;
+      state.token = '';
+      state.activePin = '';
+      state.activeFaceSession = null;
+      state.workflows = [];
+      state.runtime = {};
+      document.getElementById('pat-input').value = '';
+      document.getElementById('unlock-pin-input').value = '';
+      updateLockScreenView();
+      showToast('Switchboard locked.');
+    }
+
+    async function handleSetupWithFaceId() {
+      const pat = document.getElementById('setup-pat-input').value.trim();
+      const optionalPin = document.getElementById('setup-pin-input').value.trim();
+      if (!pat) {
+        showToast('Paste your GitHub Personal Access Token first.', 'warn');
+        return;
+      }
+      if (optionalPin && optionalPin.length < 4) {
+        showToast('Backup PIN must be at least 4 digits (or leave it blank for Face ID only).', 'warn');
+        return;
+      }
+      if (!canUseWebAuthnBiometrics()) {
+        showToast('Face ID requires Safari or your Home Screen app over HTTPS.', 'warn');
+        return;
+      }
+
+      const btn = document.getElementById('btn-setup-faceid');
+      btn.disabled = true;
+
+      let faceSession = null;
+      try {
+        // Trigger WebAuthn immediately inside the click gesture before any network fetch
+        faceSession = await createFaceIdCredentialSession();
+      } catch (bioErr) {
+        btn.disabled = false;
+        const canceled = bioErr && (bioErr.name === 'NotAllowedError' || bioErr.name === 'AbortError');
+        showToast(canceled ? 'Face ID prompt cancelled.' : ('Face ID unavailable: ' + (bioErr.message || 'use PIN below')), 'warn');
+        return;
+      }
+
+      state.token = pat;
+      const userRes = await ghFetch('/user');
+      if (!userRes.ok) {
+        state.token = '';
+        await clearIdbNonExtractableKey();
+        btn.disabled = false;
+        const msg = (userRes.data && userRes.data.message) ? userRes.data.message : 'Invalid GitHub token';
+        showToast('Auth failed: ' + msg, 'error');
+        return;
+      }
+
+      state.username = (userRes.data && userRes.data.login) ? userRes.data.login : 'GitHub';
+      state.activeFaceSession = faceSession;
+      state.workflows = await discoverWorkflowsFromGitHub();
+      ensureRuntime();
+
+      try {
+        await persistFaceIdVault(faceSession.key, faceSession.meta, { token: pat, workflows: state.workflows });
+        if (optionalPin.length >= 4) {
+          state.activePin = optionalPin;
+          const encPin = await encryptVaultPayload(optionalPin, { token: pat, workflows: state.workflows });
+          safeSetStorage(STORAGE_KEYS.vault, encPin);
+        }
+        safeRemoveStorage(STORAGE_KEYS.legacyPat);
+      } catch (err) {
+        btn.disabled = false;
+        showToast('Could not save Face ID vault on this browser.', 'error');
+        return;
+      }
+
+      document.getElementById('setup-pat-input').value = '';
+      document.getElementById('setup-pin-input').value = '';
+      document.getElementById('pat-input').value = pat;
+      btn.disabled = false;
+
+      state.unlocked = true;
+      updateLockScreenView();
+      await syncAll(true);
+      showToast('Face ID enabled & workflows synced.');
+    }
+
+    async function handleUnlockWithFaceId() {
+      const rawFace = safeGetStorage(STORAGE_KEYS.faceVault);
+      if (!rawFace) {
+        updateLockScreenView();
+        return;
+      }
+      const btn = document.getElementById('btn-unlock-faceid');
+      btn.disabled = true;
+      try {
+        const res = await unlockWithFaceIdRecord(rawFace);
+        state.token = (res.payload && res.payload.token) ? res.payload.token : '';
+        state.activeFaceSession = { key: res.key, meta: res.meta };
+        state.workflows = (res.payload && Array.isArray(res.payload.workflows)) ? res.payload.workflows : [];
+        ensureRuntime();
+        document.getElementById('unlock-pin-input').value = '';
+        document.getElementById('pat-input').value = state.token;
+        state.unlocked = true;
+        btn.disabled = false;
+        updateLockScreenView();
+        await syncAll(true);
+      } catch (err) {
+        btn.disabled = false;
+        const canceled = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
+        if (!canceled) {
+          showToast('Face ID unlock failed: ' + (err && err.message ? err.message : 'try PIN or reset'), 'error');
+        }
+      }
+    }
+
+    async function handleEnableFaceIdFromSettings() {
+      const pat = (document.getElementById('pat-input').value.trim() || state.token || '').trim();
+      if (!pat) {
+        showToast('Save or paste your GitHub token right above first.', 'warn');
+        return;
+      }
+      if (!canUseWebAuthnBiometrics()) {
+        showToast('Face ID requires Safari or your Home Screen app over HTTPS.', 'warn');
+        return;
+      }
+      const btn = document.getElementById('btn-enable-faceid-settings');
+      btn.disabled = true;
+      try {
+        const faceSession = await createFaceIdCredentialSession();
+        state.token = pat;
+        state.activeFaceSession = faceSession;
+        await persistFaceIdVault(faceSession.key, faceSession.meta, { token: pat, workflows: state.workflows });
+        btn.disabled = false;
+        refreshFaceIdSettingsBadge();
+        showToast('Face ID unlock enabled for this device!');
+      } catch (err) {
+        btn.disabled = false;
+        const canceled = err && (err.name === 'NotAllowedError' || err.name === 'AbortError');
+        showToast(canceled ? 'Face ID setup cancelled.' : ('Could not enable Face ID: ' + (err.message || 'error')), 'warn');
+      }
+    }
+
+    async function handleCreateVault() {
+      const pat = document.getElementById('setup-pat-input').value.trim();
+      const pin = document.getElementById('setup-pin-input').value.trim();
+      if (!pat) {
+        showToast('Paste your GitHub Personal Access Token.', 'warn');
+        return;
+      }
+      if (pin.length < 4) {
+        showToast('Choose a PIN with at least 4 digits.', 'warn');
+        return;
+      }
+      const btn = document.getElementById('btn-create-vault');
+      btn.disabled = true;
+      btn.textContent = 'Verifying & Encrypting...';
+
+      state.token = pat;
+      const userRes = await ghFetch('/user');
+      if (!userRes.ok) {
+        state.token = '';
+        btn.disabled = false;
+        btn.textContent = 'Encrypt & Unlock';
+        const msg = (userRes.data && userRes.data.message) ? userRes.data.message : 'Invalid GitHub token';
+        showToast('Auth failed: ' + msg, 'error');
+        return;
+      }
+
+      state.username = (userRes.data && userRes.data.login) ? userRes.data.login : 'GitHub';
+      state.activePin = pin;
+      state.workflows = await discoverWorkflowsFromGitHub();
+      ensureRuntime();
+
+      try {
+        const encrypted = await encryptVaultPayload(pin, { token: pat, workflows: state.workflows });
+        safeSetStorage(STORAGE_KEYS.vault, encrypted);
+        safeRemoveStorage(STORAGE_KEYS.legacyPat);
+      } catch (err) {
+        showToast('Encryption error on this browser.', 'error');
+      }
+
+      document.getElementById('setup-pat-input').value = '';
+      document.getElementById('setup-pin-input').value = '';
+      document.getElementById('pat-input').value = pat;
+      btn.disabled = false;
+      btn.textContent = 'Encrypt & Unlock';
+
+      state.unlocked = true;
+      updateLockScreenView();
+      await syncAll(true);
+      showToast('Token encrypted with PIN & workflows synced.');
+    }
+
+    async function handleUnlockWithPin() {
+      const pin = document.getElementById('unlock-pin-input').value.trim();
+      const rawVault = safeGetStorage(STORAGE_KEYS.vault);
+      if (!rawVault) {
+        updateLockScreenView();
+        return;
+      }
+      if (!pin) {
+        showToast('Enter your PIN.', 'warn');
+        return;
+      }
+      const btn = document.getElementById('btn-unlock-pin');
+      btn.disabled = true;
+      btn.textContent = 'Unlocking...';
+
+      try {
+        const payload = await decryptVaultPayload(pin, rawVault);
+        state.token = payload.token || '';
+        state.activePin = pin;
+        state.workflows = Array.isArray(payload.workflows) ? payload.workflows : [];
+        ensureRuntime();
+        document.getElementById('unlock-pin-input').value = '';
+        document.getElementById('pat-input').value = state.token;
+        state.unlocked = true;
+        btn.disabled = false;
+        btn.textContent = 'Unlock Switchboard';
+        updateLockScreenView();
+        await syncAll(true);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Unlock Switchboard';
+        document.getElementById('unlock-pin-input').value = '';
+        showToast('Incorrect PIN.', 'error');
+      }
+    }
+
+    function savePrefs() {
+      safeSetStorage(STORAGE_KEYS.prefs, JSON.stringify(state.prefs));
+    }
+
+    function initListeners() {
+      document.getElementById('btn-lock').addEventListener('click', lockAppNow);
+
+      document.getElementById('btn-setup-faceid').addEventListener('click', handleSetupWithFaceId);
+      document.getElementById('btn-unlock-faceid').addEventListener('click', handleUnlockWithFaceId);
+      document.getElementById('btn-enable-faceid-settings').addEventListener('click', handleEnableFaceIdFromSettings);
+
+      document.getElementById('btn-create-vault').addEventListener('click', handleCreateVault);
+      document.getElementById('setup-pin-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') handleCreateVault();
+      });
+
+      document.getElementById('btn-unlock-pin').addEventListener('click', handleUnlockWithPin);
+      document.getElementById('unlock-pin-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') handleUnlockWithPin();
+      });
+
+      document.getElementById('btn-reset-vault').addEventListener('click', function() {
+        safeRemoveStorage(STORAGE_KEYS.vault);
+        safeRemoveStorage(STORAGE_KEYS.faceVault);
+        safeRemoveStorage(STORAGE_KEYS.legacyPat);
+        clearIdbNonExtractableKey();
+        state.token = '';
+        state.activePin = '';
+        state.activeFaceSession = null;
+        state.workflows = [];
+        updateLockScreenView();
+        showToast('Cleared Face ID & PIN vault from this device.');
+      });
+
+      document.getElementById('btn-sync').addEventListener('click', function() {
+        syncAll(false);
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', function() {
+        const next = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        safeSetStorage(STORAGE_KEYS.theme, next);
+      });
+
+      document.getElementById('btn-goto-setup').addEventListener('click', function() {
+        switchTab('setup');
+        document.getElementById('pat-input').focus();
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(function(tabBtn) {
+        tabBtn.addEventListener('click', function() {
+          switchTab(tabBtn.getAttribute('data-tab'));
+        });
+      });
+
+      document.getElementById('btn-pause-all').addEventListener('click', function() {
+        openConfirm(
+          'Pause All Trading Workflows?',
+          'This disables the cron schedules on Crypto, Commodities, and Forex traders and cancels any in-progress 6-hour trading runs.',
+          'Pause All Traders',
+          pauseAllTraders
+        );
+      });
+
+      document.getElementById('btn-enable-all').addEventListener('click', function() {
+        resumeAllWorkflows();
+      });
+
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-ok').addEventListener('click', function() {
+        const fn = state.confirmCallback;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      document.getElementById('pref-cancel-on-off').addEventListener('click', function() {
+        state.prefs.cancelOnOff = !state.prefs.cancelOnOff;
+        savePrefs();
+        renderSummary();
+      });
+
+      document.getElementById('pref-dispatch-on-on').addEventListener('click', function() {
+        state.prefs.dispatchOnOn = !state.prefs.dispatchOnOn;
+        savePrefs();
+        renderSummary();
+      });
+
+      document.getElementById('pref-restart-on-side').addEventListener('click', function() {
+        state.prefs.restartOnSideChange = !state.prefs.restartOnSideChange;
+        savePrefs();
+        renderSummary();
+      });
+
+      document.getElementById('pref-auto-refresh').addEventListener('click', function() {
+        state.prefs.autoRefresh = !state.prefs.autoRefresh;
+        savePrefs();
+        updateAutoRefreshTimer();
+        renderSummary();
+        showToast(state.prefs.autoRefresh ? '60s auto-refresh enabled.' : 'Auto-refresh paused.');
+      });
+
+      document.getElementById('workflow-cards').addEventListener('click', function(e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const wfId = btn.getAttribute('data-id');
+        if (action === 'toggle-notifiers') {
+          state.showNotifiers = !state.showNotifiers;
+          renderWorkflowCards();
+          return;
+        }
+        if (action === 'toggle-wf') {
+          toggleWorkflowSchedule(wfId);
+        } else if (action === 'run-now') {
+          triggerRunNow(wfId);
+        } else if (action === 'stop-run') {
+          cancelWorkflowRuns(wfId, null);
+        } else if (action === 'set-side') {
+          setKalshiSide(wfId, btn.getAttribute('data-side'));
+        } else if (action === 'save-sizing') {
+          saveWorkflowSizing(wfId, false);
+        } else if (action === 'save-sizing-all') {
+          saveWorkflowSizing(wfId, true);
+        } else if (action === 'preset-bet') {
+          const val = btn.getAttribute('data-val') || '0.10';
+          state.draftBets[wfId] = val;
+          const inp = document.querySelector('input[data-bet-input="' + wfId + '"]');
+          if (inp) inp.value = val;
+          const multInp = document.querySelector('input[data-mult-input="' + wfId + '"]');
+          const rtObj = state.runtime[wfId] || null;
+          const curMult = multInp ? multInp.value : ((rtObj && rtObj.lossMultiplier) ? rtObj.lossMultiplier : '2.3');
+          const prevEl = document.querySelector('[data-ladder-preview="' + wfId + '"]');
+          if (prevEl) prevEl.textContent = formatLadderPreview(val, normalizeMultiplier(curMult) || curMult);
+          document.querySelectorAll('button[data-action="preset-bet"][data-id="' + wfId + '"]').forEach(function(c) {
+            c.classList.toggle('active', c.getAttribute('data-val') === val);
+          });
+        } else if (action === 'preset-mult') {
+          const mVal = btn.getAttribute('data-val') || '2.3';
+          state.draftMults[wfId] = mVal;
+          const multInp = document.querySelector('input[data-mult-input="' + wfId + '"]');
+          if (multInp) multInp.value = mVal;
+          const betInp = document.querySelector('input[data-bet-input="' + wfId + '"]');
+          const rtObj = state.runtime[wfId] || null;
+          const curBet = betInp ? betInp.value : ((rtObj && rtObj.initialBet) ? rtObj.initialBet : '0.10');
+          const prevEl = document.querySelector('[data-ladder-preview="' + wfId + '"]');
+          if (prevEl) prevEl.textContent = formatLadderPreview(normalizeBetDollars(curBet) || curBet, mVal);
+          document.querySelectorAll('button[data-action="preset-mult"][data-id="' + wfId + '"]').forEach(function(c) {
+            c.classList.toggle('active', c.getAttribute('data-val') === mVal);
+          });
+        } else if (action === 'toggle-drawer') {
+          state.openDrawers[wfId] = !state.openDrawers[wfId];
+          renderWorkflowCards();
+        } else if (action === 'delete-wf') {
+          state.workflows = state.workflows.filter(function(w) { return w.id !== wfId; });
+          safeSetStorage(STORAGE_KEYS.workflows, JSON.stringify(state.workflows));
+          renderAll();
+          showToast('Removed custom workflow.');
+        }
+      });
+
+      document.getElementById('workflow-cards').addEventListener('input', function(e) {
+        const inp = e.target.closest('input.bet-dollar-input');
+        if (!inp) return;
+        const wfId = inp.getAttribute('data-bet-input') || inp.getAttribute('data-mult-input');
+        if (!wfId) return;
+        const isMult = inp.hasAttribute('data-mult-input');
+        if (isMult) {
+          state.draftMults[wfId] = inp.value;
+        } else {
+          state.draftBets[wfId] = inp.value;
+        }
+        const betInp = document.querySelector('input[data-bet-input="' + wfId + '"]');
+        const multInp = document.querySelector('input[data-mult-input="' + wfId + '"]');
+        const rtObj = state.runtime[wfId] || null;
+        const rawBet = betInp ? betInp.value : ((rtObj && rtObj.initialBet) ? rtObj.initialBet : '0.10');
+        const rawMult = multInp ? multInp.value : ((rtObj && rtObj.lossMultiplier) ? rtObj.lossMultiplier : '2.3');
+        const normBet = normalizeBetDollars(rawBet);
+        const normMult = normalizeMultiplier(rawMult);
+        const prevEl = document.querySelector('[data-ladder-preview="' + wfId + '"]');
+        if (prevEl) {
+          prevEl.textContent = formatLadderPreview(normBet || rawBet, normMult || rawMult);
+        }
+        document.querySelectorAll('button[data-action="preset-bet"][data-id="' + wfId + '"]').forEach(function(c) {
+          c.classList.toggle('active', Boolean(normBet) && c.getAttribute('data-val') === normBet);
+        });
+        document.querySelectorAll('button[data-action="preset-mult"][data-id="' + wfId + '"]').forEach(function(c) {
+          c.classList.toggle('active', Boolean(normMult) && c.getAttribute('data-val') === normMult);
+        });
+      });
+
+      document.getElementById('workflow-cards').addEventListener('keydown', function(e) {
+        const inp = e.target.closest('input.bet-dollar-input');
+        if (!inp || e.key !== 'Enter') return;
+        e.preventDefault();
+        const wfId = inp.getAttribute('data-bet-input') || inp.getAttribute('data-mult-input');
+        if (wfId) saveWorkflowSizing(wfId, false);
+      });
+
+      document.getElementById('activity-filters').addEventListener('click', function(e) {
+        const pill = e.target.closest('button[data-filter]');
+        if (!pill) return;
+        state.activityFilter = pill.getAttribute('data-filter');
+        document.querySelectorAll('#activity-filters .filter-pill').forEach(function(p) {
+          p.classList.toggle('active', p === pill);
+        });
+        renderActivity();
+      });
+
+      document.getElementById('activity-list').addEventListener('click', function(e) {
+        const btn = e.target.closest('button[data-action="cancel-specific-run"]');
+        if (!btn) return;
+        cancelWorkflowRuns(btn.getAttribute('data-id'), btn.getAttribute('data-run'));
+      });
+
+      document.getElementById('btn-toggle-pat-vis').addEventListener('click', function() {
+        const inp = document.getElementById('pat-input');
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        document.getElementById('btn-toggle-pat-vis').textContent = isPwd ? 'Hide' : 'Show';
+      });
+
+      document.getElementById('btn-save-pat').addEventListener('click', async function() {
+        const val = document.getElementById('pat-input').value.trim();
+        const newPin = document.getElementById('update-pin-input').value.trim() || state.activePin;
+        const hasFaceSession = Boolean(state.activeFaceSession && state.activeFaceSession.key && state.activeFaceSession.meta);
+        if (!val) {
+          showToast('Paste a GitHub Personal Access Token first.', 'warn');
+          return;
+        }
+        if ((!newPin || newPin.length < 4) && !hasFaceSession) {
+          showToast('Enter a 4+ digit PIN or tap Enable Face ID first.', 'warn');
+          return;
+        }
+        state.token = val;
+        state.workflows = await discoverWorkflowsFromGitHub();
+        ensureRuntime();
+        try {
+          if (newPin && newPin.length >= 4) {
+            state.activePin = newPin;
+            const encVault = await encryptVaultPayload(newPin, { token: val, workflows: state.workflows });
+            safeSetStorage(STORAGE_KEYS.vault, encVault);
+          }
+          if (hasFaceSession) {
+            await persistFaceIdVault(state.activeFaceSession.key, state.activeFaceSession.meta, { token: val, workflows: state.workflows });
+          }
+          safeRemoveStorage(STORAGE_KEYS.legacyPat);
+        } catch (err) {}
+        document.getElementById('update-pin-input').value = '';
+        switchTab('workflows');
+        syncAll(false);
+      });
+
+      document.getElementById('btn-clear-pat').addEventListener('click', function() {
+        safeRemoveStorage(STORAGE_KEYS.vault);
+        safeRemoveStorage(STORAGE_KEYS.faceVault);
+        safeRemoveStorage(STORAGE_KEYS.legacyPat);
+        clearIdbNonExtractableKey();
+        state.token = '';
+        state.activePin = '';
+        state.activeFaceSession = null;
+        state.username = '';
+        state.workflows = [];
+        state.runtime = {};
+        state.unlocked = false;
+        document.getElementById('pat-input').value = '';
+        updateLockScreenView();
+        showToast('Encrypted Face ID & PIN vault wiped from this device.');
+      });
+
+      document.getElementById('btn-publish-pages').addEventListener('click', publishHomeScreenPages);
+      document.getElementById('btn-copy-pages-url').addEventListener('click', function() {
+        if (state.pagesUrl) copyTextSafe(state.pagesUrl);
+      });
+      document.getElementById('btn-download-pwa').addEventListener('click', downloadStandaloneHtml);
+
+      document.getElementById('btn-add-workflow').addEventListener('click', function() {
+        document.getElementById('wf-label-input').value = '';
+        document.getElementById('wf-repo-input').value = '';
+        document.getElementById('wf-file-input').value = '';
+        document.getElementById('wf-cron-input').value = 'Every 6h';
+        document.getElementById('wf-has-side-btn').setAttribute('aria-checked', 'true');
+        document.getElementById('wf-editor-modal').classList.add('open');
+      });
+
+      document.getElementById('wf-has-side-btn').addEventListener('click', function() {
+        const btn = document.getElementById('wf-has-side-btn');
+        const cur = btn.getAttribute('aria-checked') === 'true';
+        btn.setAttribute('aria-checked', String(!cur));
+      });
+
+      document.getElementById('btn-wf-cancel').addEventListener('click', function() {
+        document.getElementById('wf-editor-modal').classList.remove('open');
+      });
+
+      document.getElementById('btn-wf-save').addEventListener('click', function() {
+        const label = document.getElementById('wf-label-input').value.trim();
+        const owner = document.getElementById('wf-owner-input').value.trim() || state.username;
+        const repo = document.getElementById('wf-repo-input').value.trim();
+        const wfFile = document.getElementById('wf-file-input').value.trim();
+        const branch = document.getElementById('wf-branch-input').value.trim() || 'main';
+        const cronLabel = document.getElementById('wf-cron-input').value.trim() || 'Custom Schedule';
+        const hasSide = document.getElementById('wf-has-side-btn').getAttribute('aria-checked') === 'true';
+
+        if (!label || !repo || !wfFile) {
+          showToast('Enter display name, repo name, and workflow .yml filename.', 'warn');
+          return;
+        }
+
+        const newWf = {
+          id: 'custom-' + Date.now(),
+          label: label,
+          category: 'Custom Workflow',
+          badgeTone: 'emerald',
+          isTrader: hasSide,
+          hasSideToggle: hasSide,
+          isCustom: true,
+          owner: owner,
+          repo: repo,
+          workflowFile: wfFile,
+          branch: branch,
+          cronLabel: cronLabel,
+          maxRuntimeMin: 355,
+          markets: []
+        };
+        state.workflows.push(newWf);
+        state.runtime[newWf.id] = defaultRuntimeFor(newWf);
+        safeSetStorage(STORAGE_KEYS.workflows, JSON.stringify(state.workflows));
+        document.getElementById('wf-editor-modal').classList.remove('open');
+        switchTab('workflows');
+        if (state.token.trim()) {
+          syncSingleWorkflow(newWf).then(renderAll);
+        } else {
+          renderAll();
+        }
+        showToast('Added ' + label + '.');
+      });
+
+      document.getElementById('btn-reset-workflows').addEventListener('click', function() {
+        openConfirm(
+          'Re-Scan Private Repositories?',
+          'Clears custom cards and re-discovers your Crypto, Commodities, and Forex workflows from GitHub.',
+          'Re-Scan Repos',
+          async function() {
+            state.workflows = [];
+            state.runtime = {};
+            if (state.token.trim()) {
+              await syncAll(false);
+            } else {
+              renderAll();
+            }
+          }
+        );
+      });
+    }
+
+    function bootstrap() {
+      generateAppleTouchPngIcon();
+
+      const savedTheme = safeGetStorage(STORAGE_KEYS.theme);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        applyTheme(savedTheme);
+      }
+
+      const savedPrefs = safeGetStorage(STORAGE_KEYS.prefs);
+      if (savedPrefs) {
+        try {
+          const parsed = JSON.parse(savedPrefs);
+          state.prefs = Object.assign(state.prefs, parsed);
+        } catch (err) {
+          state.prefs = state.prefs;
+        }
+      }
+
+      const savedPagesUrl = safeGetStorage(STORAGE_KEYS.pagesUrl);
+      if (savedPagesUrl) {
+        state.pagesUrl = savedPagesUrl;
+      }
+
+      // If an older plaintext token existed on this device, pre-fill it once into Setup so the user can lock it with a PIN, and delete plaintext storage
+      const legacyPlain = safeGetStorage(STORAGE_KEYS.legacyPat);
+      if (legacyPlain && !safeGetStorage(STORAGE_KEYS.vault)) {
+        document.getElementById('setup-pat-input').value = legacyPlain;
+        safeRemoveStorage(STORAGE_KEYS.legacyPat);
+      }
+
+      state.unlocked = false;
+      state.platformAuthAvailable = null;
+      initListeners();
+      updateLockScreenView();
+      if (canUseWebAuthnBiometrics() && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+        PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+          .then(function(avail) {
+            state.platformAuthAvailable = Boolean(avail);
+            updateLockScreenView();
+          })
+          .catch(function() {});
+      }
+      updateAutoRefreshTimer();
+
+      if (state.tickTimer) {
+        clearInterval(state.tickTimer);
+      }
+      state.tickTimer = setInterval(function() {
+        if (state.unlocked && state.activeTab === 'workflows') {
+          const activeEl = document.activeElement;
+          if (activeEl && activeEl.classList && activeEl.classList.contains('bet-dollar-input')) {
+            return;
+          }
+          renderWorkflowCards();
+        }
+      }, 30000);
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
