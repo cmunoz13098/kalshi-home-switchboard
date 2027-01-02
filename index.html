@@ -555,7 +555,8 @@
       grid-template-columns: 1fr 1fr;
       gap: 6px;
     }
-
+    .side-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+    
     .side-big-btn {
       height: 44px;
       border-radius: 10px;
@@ -595,7 +596,8 @@
       color: #ffffff;
       box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
     }
-
+    .side-big-btn.active-auto { background: linear-gradient(135deg, #6366f1, #0ea5e9); border-color: #6366f1; color: #ffffff; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.38); }
+    
     .bet-selector-box {
       margin-top: 9px;
       background: var(--bg-input);
@@ -2453,7 +2455,7 @@
       }
       try {
         const res = await fetch(API_BASE + path, {
-          method: opts.method || 'GET',
+          cache: 'no-store', method: opts.method || 'GET',
           headers: headers,
           body: opts.body || undefined
         });
@@ -2531,7 +2533,7 @@
         if (fileRes.ok && fileRes.data && fileRes.data.content) {
           try {
             const yamlText = base64ToUtf8(fileRes.data.content);
-            const m = yamlText.match(/^\s*KALSHI_SIDE\s*:\s*["']?(yes|no)["']?\s*(?:#.*)?$/im);
+            const m = yamlText.match(/^\s*KALSHI_SIDE\s*:\s*["']?(auto|yes|no)["']?\s*(?:#.*)?$/im);
             if (m && m[1]) {
               rt.side = m[1].toLowerCase();
               rt.sideSource = 'yaml';
@@ -2839,7 +2841,7 @@
       if (fileRes.ok && fileRes.data && fileRes.data.content && fileRes.data.sha) {
         try {
           const yamlText = base64ToUtf8(fileRes.data.content);
-          const sideRegex = /^(\s*KALSHI_SIDE\s*:\s*)["']?(?:yes|no)["']?(\s*(?:#.*)?)$/im;
+          const sideRegex = /^(\s*KALSHI_SIDE\s*:\s*)["']?(?:auto|yes|no)["']?(\s*(?:#.*)?)$/im;
           if (sideRegex.test(yamlText)) {
             const nextYaml = yamlText.replace(sideRegex, '$1"' + newSide + '"$2');
             if (nextYaml !== yamlText) {
@@ -3217,7 +3219,7 @@
         : (wf.subtitle || (wf.owner + '/' + wf.repo + ' · ' + wf.workflowFile));
 
       if (wf.hasSideToggle) {
-        const curSide = rt.side === 'no' ? 'no' : 'yes';
+        const curSide = rt.side === 'no' ? 'no' : (rt.side === 'auto' ? 'auto' : 'yes'); const hasAutoSide = /crypto/i.test(wf.label || '') || curSide === 'auto'; const autoClass = curSide === 'auto' ? 'side-big-btn active-auto' : 'side-big-btn'; const autoCheck = curSide === 'auto' ? '&#10003; ' : '';
         const yesClass = curSide === 'yes' ? 'side-big-btn active-yes' : 'side-big-btn';
         const noClass = curSide === 'no' ? 'side-big-btn active-no' : 'side-big-btn';
         const yesCheck = curSide === 'yes' ? '&#10003; ' : '';
@@ -3243,9 +3245,9 @@
           '<div class="side-selector-box" role="group" aria-label="' + escapeHtml(wf.label) + ' YES or NO direction">' +
             '<div class="side-selector-header">' +
               '<span>Bet Direction (KALSHI_SIDE)</span>' +
-              '<span style="color:' + (curSide === 'yes' ? 'var(--emerald)' : 'var(--rose)') + ';">Active: ' + curSide.toUpperCase() + '</span>' +
+              '<span style="color:' + (curSide === 'auto' ? '#818cf8' : (curSide === 'yes' ? 'var(--emerald)' : 'var(--rose)')) + ';">Active: ' + (curSide === 'auto' ? 'AUTO (3H)' : curSide.toUpperCase()) + '</span>' +
             '</div>' +
-            '<div class="side-grid">' +
+            '<div class="side-grid' + (hasAutoSide ? ' three-col' : '') + '">' + (hasAutoSide ? '<button type="button" class="' + autoClass + '" data-action="set-side" data-id="' + escapeHtml(wf.id) + '" data-side="auto">' + autoCheck + 'AUTO</button>' : '') + '' +
               '<button type="button" class="' + yesClass + '" data-action="set-side" data-id="' + escapeHtml(wf.id) + '" data-side="yes" ' + (busy ? 'disabled' : '') + '>' + yesCheck + 'YES</button>' +
               '<button type="button" class="' + noClass + '" data-action="set-side" data-id="' + escapeHtml(wf.id) + '" data-side="no" ' + (busy ? 'disabled' : '') + '>' + noCheck + 'NO</button>' +
             '</div>' +
